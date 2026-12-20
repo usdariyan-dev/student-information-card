@@ -107,7 +107,6 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
   <h1>Student Information Card</h1>
 </header>
 
-<!-- PUBLIC STUDENT CARD -->
 <section class="card">
   <div class="hero">
     <div class="crest">S</div>
@@ -137,6 +136,26 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
         <label>MOTHER'S NAME</label>
         <div id="motherName">—</div>
       </div>
+      <div class="field">
+        <label>COLLEGE</label>
+        <div id="collegeName">—</div>
+      </div>
+      <div class="field">
+        <label>COLLEGE ADDRESS</label>
+        <div id="collegeAddress">—</div>
+      </div>
+      <div class="field">
+        <label>COLLEGE EMAIL</label>
+        <div id="collegeEmail">—</div>
+      </div>
+      <div class="field">
+        <label>COLLEGE WEBSITE</label>
+        <div id="collegeWebsite">—</div>
+      </div>
+    </div>
+
+    <div class="notice" id="returnNotice">
+      If this card is found, please contact the college office.
     </div>
 
     <div class="notice" id="publicMessage">
@@ -151,7 +170,6 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
   <button id="openAdmin" class="secondary">Admin Login</button>
 </div>
 
-<!-- ADMIN LOGIN -->
 <section class="panel hidden" id="loginPanel">
   <h2>Admin Login</h2>
 
@@ -165,10 +183,10 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
     <button type="submit">Login</button>
     <button type="button" class="secondary" id="closeLogin">Close</button>
   </form>
+
   <div class="status" id="loginStatus"></div>
 </section>
 
-<!-- ADMIN DASHBOARD -->
 <section class="panel hidden" id="dashboard">
   <h2>Admin Dashboard</h2>
   <div class="status" id="adminStatus">Admin logged in</div>
@@ -193,6 +211,24 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 
       <label>Mother's Name</label>
       <input id="inputMother" required>
+
+      <hr>
+      <h3>Additional Public College Information</h3>
+
+      <label>College Name</label>
+      <input id="inputCollegeName">
+
+      <label>College Address</label>
+      <textarea id="inputCollegeAddress" rows="2"></textarea>
+
+      <label>College Email</label>
+      <input id="inputCollegeEmail" type="email">
+
+      <label>College Website</label>
+      <input id="inputCollegeWebsite">
+
+      <label>Return Notice</label>
+      <textarea id="inputReturnNotice" rows="2"></textarea>
 
       <hr>
       <h3>Private Information (Admin Only)</h3>
@@ -222,7 +258,7 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 
 <script type="module">
 import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
   getAuth, signInWithEmailAndPassword,
@@ -231,7 +267,7 @@ import {
 
 import {
   getFirestore, collection, doc, getDoc, getDocs,
-  setDoc, writeBatch, serverTimestamp
+  writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* FIREBASE CONFIG */
@@ -247,6 +283,9 @@ const firebaseConfig = {
 
 /* ADMIN UID */
 const ADMIN_UID = "2dtBKbj57CWEUpztXDd6zjkUvHg1";
+
+/* TARGET STUDENT DOCUMENT */
+const TARGET_STUDENT_ID = "TXcOprFHGVPgx5Y9p8h1";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -270,16 +309,9 @@ function studentUrl(id){
 
 /* PUBLIC CARD */
 async function loadPublicCard(){
-  const id = new URLSearchParams(location.search).get("id");
-
-  if(!id){
-    message("studentName","Student Information Card");
-    message("classRoll","—");
-    message("fatherName","—");
-    message("motherName","—");
-    message("publicMessage","Scan a valid student QR code to view the student card.");
-    return;
-  }
+  const id =
+    new URLSearchParams(location.search).get("id")
+    || TARGET_STUDENT_ID;
 
   try{
     const snap = await getDoc(doc(db,"studentsPublic",id));
@@ -295,9 +327,18 @@ async function loadPublicCard(){
     $("classRoll").textContent = data.classRoll || "—";
     $("fatherName").textContent = data.fatherName || "—";
     $("motherName").textContent = data.motherName || "—";
+    $("collegeName").textContent = data.collegeName || "—";
+    $("collegeAddress").textContent = data.collegeAddress || "—";
+    $("collegeEmail").textContent = data.collegeEmail || "—";
+    $("collegeWebsite").textContent = data.collegeWebsite || "—";
+
+    $("returnNotice").textContent = data.returnNotice ||
+      "If this card is found, please contact the college office.";
+
     message("publicMessage","Official student profile.");
 
     $("qrcode").innerHTML = "";
+
     if(window.QRCode){
       new QRCode($("qrcode"),{
         text:studentUrl(id),
@@ -307,14 +348,17 @@ async function loadPublicCard(){
         colorLight:"#ffffff",
         correctLevel:QRCode.CorrectLevel.H
       });
+
       $("downloadQr").classList.remove("hidden");
     }
+
   }catch(error){
     console.error(error);
     message("publicMessage","Unable to load student information.");
   }
 }
 
+/* DOWNLOAD QR */
 $("downloadQr").addEventListener("click",()=>{
   const canvas = $("qrcode").querySelector("canvas");
   const img = $("qrcode").querySelector("img");
@@ -356,6 +400,7 @@ $("loginForm").addEventListener("submit",async e=>{
     }
 
     message("loginStatus","Login successful.");
+
   }catch(error){
     message("loginStatus",error.message);
   }
@@ -421,6 +466,7 @@ async function loadStudents(){
       row.append(name,roll,edit,remove,qr);
       $("studentList").appendChild(row);
     });
+
   }catch(error){
     console.error(error);
     $("studentList").textContent =
@@ -463,6 +509,11 @@ $("studentForm").addEventListener("submit",async e=>{
       classRoll:$("inputRoll").value.trim(),
       fatherName:$("inputFather").value.trim(),
       motherName:$("inputMother").value.trim(),
+      collegeName:$("inputCollegeName").value.trim(),
+      collegeAddress:$("inputCollegeAddress").value.trim(),
+      collegeEmail:$("inputCollegeEmail").value.trim(),
+      collegeWebsite:$("inputCollegeWebsite").value.trim(),
+      returnNotice:$("inputReturnNotice").value.trim(),
       updatedAt:serverTimestamp()
     };
 
@@ -481,11 +532,13 @@ $("studentForm").addEventListener("submit",async e=>{
     await batch.commit();
 
     alert("Student saved successfully.");
+
     $("studentFormBox").classList.add("hidden");
     $("studentForm").reset();
     editingId = null;
 
     await loadStudents();
+
   }catch(error){
     console.error(error);
     alert("Save failed: " + error.message);
@@ -513,6 +566,12 @@ async function editStudent(id){
     $("inputFather").value = p.fatherName || "";
     $("inputMother").value = p.motherName || "";
 
+    $("inputCollegeName").value = p.collegeName || "";
+    $("inputCollegeAddress").value = p.collegeAddress || "";
+    $("inputCollegeEmail").value = p.collegeEmail || "";
+    $("inputCollegeWebsite").value = p.collegeWebsite || "";
+    $("inputReturnNotice").value = p.returnNotice || "";
+
     $("inputNid").value = s.studentNid || "";
     $("inputAddress").value = s.presentAddress || "";
     $("inputMobile").value = s.guardianMobile || "";
@@ -520,6 +579,7 @@ async function editStudent(id){
     message("formTitle","Edit Student");
     $("studentFormBox").classList.remove("hidden");
     $("studentFormBox").scrollIntoView({behavior:"smooth"});
+
   }catch(error){
     alert("Could not load student: " + error.message);
   }
@@ -536,12 +596,15 @@ async function deleteStudent(id){
 
   try{
     const batch = writeBatch(db);
+
     batch.delete(doc(db,"studentsPublic",id));
     batch.delete(doc(db,"studentsPrivate",id));
+
     await batch.commit();
 
     alert("Student deleted.");
     await loadStudents();
+
   }catch(error){
     alert("Delete failed: " + error.message);
   }
