@@ -1,181 +1,564 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#142c48">
-  <title>Student Information Card</title>
-  <meta name="description" content="A premium student information card with a scannable QR code.">
-  <style>
-    :root {
-      --navy: #142c48;
-      --navy-2: #203f60;
-      --ink: #172536;
-      --muted: #66788a;
-      --line: #e5ebf1;
-      --paper: #ffffff;
-      --bg: #f1f5f9;
-      --gold: #d5b36a;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; padding: 28px 16px;
-      display: grid; place-items: center;
-      background: radial-gradient(circle at top, #e4edf6, var(--bg) 55%);
-      color: var(--ink); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-    }
-    .wrap { width: min(100%, 760px); }
-    .topline { text-align: center; margin-bottom: 18px; }
-    .topline .eyebrow { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
-    .topline h1 { margin: 8px 0 0; font-size: clamp(23px, 4vw, 32px); color: var(--navy); }
-    .card {
-      overflow: hidden; border-radius: 24px; background: var(--paper);
-      box-shadow: 0 22px 65px rgba(20, 44, 72, .16);
-      border: 1px solid rgba(20, 44, 72, .08);
-    }
-    .hero {
-      position: relative; padding: 30px clamp(20px, 5vw, 42px) 26px;
-      color: white; text-align: center;
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-    }
-    .hero:after {
-      content: ""; position: absolute; width: 190px; height: 190px; border: 1px solid rgba(255,255,255,.10);
-      border-radius: 50%; right: -70px; top: -105px;
-    }
-    .crest {
-      width: 54px; height: 54px; margin: 0 auto 13px; display: grid; place-items: center;
-      border: 1px solid rgba(213,179,106,.8); border-radius: 16px; color: var(--gold);
-      font-size: 25px; font-weight: 800;
-    }
-    .hero h2 { position: relative; margin: 0; font-size: clamp(20px, 4vw, 27px); letter-spacing: .08em; }
-    .hero p { position: relative; margin: 9px 0 0; color: #c9d7e5; font-size: 11px; letter-spacing: .2em; font-weight: 700; }
-    .main { padding: 26px clamp(18px, 5vw, 42px) 32px; }
-    .identity { display: grid; grid-template-columns: 1fr 154px; gap: 24px; align-items: center; }
-    .tag { color: #9a7836; font-size: 10px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
-    .student-name { margin: 7px 0 5px; font-size: 25px; color: var(--navy); }
-    .roll { color: var(--muted); font-size: 13px; }
-    .qr-panel {
-      display: grid; place-items: center; padding: 11px; border: 1px solid var(--line);
-      border-radius: 16px; background: white; min-height: 154px;
-    }
-    #qrcode { width: 130px; height: 130px; display: grid; place-items: center; }
-    #qrcode img, #qrcode canvas { max-width: 130px; max-height: 130px; }
-    .qr-caption { margin-top: 7px; font-size: 9px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
-    .rule { height: 1px; background: var(--line); margin: 25px 0 20px; }
-    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
-    .field label { display: block; margin-bottom: 6px; color: #8a98a7; font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
-    .field div { color: var(--ink); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
-    .notice { margin-top: 24px; padding: 12px 14px; border-radius: 12px; background: #f6f8fb; color: #647487; font-size: 11px; line-height: 1.55; }
-    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
-    button {
-      border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer;
-      font-weight: 750; font-size: 12px; background: var(--navy); color: white;
-    }
-    button.secondary { background: white; color: var(--navy); border: 1px solid #d7e0e9; }
-    button:focus-visible { outline: 3px solid #d5b36a; outline-offset: 3px; }
-    .footer { text-align: center; margin-top: 17px; color: #8291a0; font-size: 10px; }
-    @media (max-width: 540px) {
-      body { padding: 18px 12px; }
-      .identity { grid-template-columns: 1fr; }
-      .qr-panel { width: 158px; justify-self: center; grid-row: 1; }
-      .identity-copy { text-align: center; }
-      .details { grid-template-columns: 1fr; gap: 15px; }
-      .hero { padding-top: 25px; }
-    }
-    @media print {
-      body { background: white; padding: 0; }
-      .topline, .actions, .footer { display: none; }
-      .card { box-shadow: none; border: 1px solid #dce3ea; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142c48">
+<title>Student Information Card V3</title>
+
+<style>
+:root {
+  --navy:#142c48;
+  --blue:#203f60;
+  --gold:#d5b36a;
+  --ink:#172536;
+  --muted:#718096;
+  --line:#e5ebf1;
+  --bg:#f1f5f9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px 12px;
+  background:var(--bg);color:var(--ink);
+  font-family:Arial,sans-serif;
+}
+.container{width:min(100%,760px);margin:auto}
+header{text-align:center;margin-bottom:20px}
+header h1{color:var(--navy)}
+.card,.panel{
+  background:white;border-radius:20px;
+  overflow:hidden;margin-bottom:20px;
+  box-shadow:0 12px 35px #142c4815;
+}
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue));
+  color:white;text-align:center;padding:30px 15px;
+}
+.crest{
+  width:55px;height:55px;margin:auto auto 12px;
+  display:grid;place-items:center;border:1px solid var(--gold);
+  border-radius:15px;color:var(--gold);font-size:26px;
+}
+.hero h2{margin:0;letter-spacing:2px}
+.hero p{color:#c9d7e5;letter-spacing:2px;font-size:12px}
+.content{padding:25px}
+.center{text-align:center}
+.tag{color:#9a7836;font-size:11px;font-weight:bold;letter-spacing:2px}
+.student-name{font-size:27px;color:var(--navy);margin:10px 0}
+.roll{color:var(--muted)}
+.qr-panel{
+  width:160px;margin:20px auto;padding:12px;
+  border:1px solid var(--line);border-radius:15px;text-align:center;
+}
+#qrcode{min-height:130px;display:grid;place-items:center}
+#qrcode img,#qrcode canvas{max-width:130px}
+.qr-caption{font-size:10px;color:var(--muted);margin-top:8px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field label{
+  display:block;font-size:10px;color:#8a98a7;
+  font-weight:bold;letter-spacing:1px;margin-bottom:7px;
+}
+.field div{overflow-wrap:anywhere;font-weight:600}
+.notice{
+  background:#f4f7fb;padding:14px;border-radius:12px;
+  color:var(--muted);font-size:12px;line-height:1.6;margin-top:20px;
+}
+button{
+  border:0;border-radius:9px;padding:12px 17px;
+  background:var(--navy);color:white;font-weight:bold;cursor:pointer;
+  margin:4px;
+}
+button.secondary{background:#e8edf3;color:var(--navy)}
+button.danger{background:#a83232}
+input,textarea{
+  width:100%;padding:12px;margin:7px 0 14px;
+  border:1px solid #d8e0e8;border-radius:9px;
+  font-size:14px;
+}
+label{font-size:12px;font-weight:bold;color:var(--muted)}
+.panel{padding:22px}
+.panel h2{color:var(--navy);margin-top:0}
+.hidden{display:none!important}
+.student-row{
+  border:1px solid var(--line);padding:12px;
+  border-radius:10px;margin:10px 0;
+}
+.actions{text-align:center;margin:18px 0}
+.status{font-size:13px;color:var(--muted);margin:10px 0}
+@media(max-width:540px){
+  .details{grid-template-columns:1fr}
+  .content{padding:20px}
+}
+@media print{
+  body{background:white;padding:0}
+  header,.actions,.panel,.notice{display:none!important}
+  .card{box-shadow:none}
+}
+</style>
 </head>
+
 <body>
-  <main class="wrap">
-    <header class="topline">
-      <div class="eyebrow">Digital Student Identity</div>
-      <h1>Student Information Card</h1>
-    </header>
+<div class="container">
 
-    <section class="card" aria-label="Student information card">
-      <div class="hero">
-        <div class="crest" aria-hidden="true">S</div>
-        <h2>STUDENT INFORMATION</h2>
-        <p>OFFICIAL STUDENT PROFILE</p>
+<header>
+  <div class="tag">DIGITAL STUDENT IDENTITY</div>
+  <h1>Student Information Card</h1>
+</header>
+
+<!-- PUBLIC STUDENT CARD -->
+<section class="card">
+  <div class="hero">
+    <div class="crest">S</div>
+    <h2>STUDENT INFORMATION</h2>
+    <p>OFFICIAL STUDENT PROFILE</p>
+  </div>
+
+  <div class="content">
+    <div class="center">
+      <div class="qr-panel">
+        <div id="qrcode"></div>
+        <div class="qr-caption">SCAN TO VIEW CARD</div>
       </div>
-
-      <div class="main">
-        <div class="identity">
-          <div class="identity-copy">
-            <div class="tag">Student profile</div>
-            <h3 class="student-name" id="studentName">Demo Student</h3>
-            <div class="roll">Class Roll: <strong id="classRoll">DEMO-0001</strong></div>
-          </div>
-          <div class="qr-panel">
-            <div id="qrcode" aria-label="QR code linking to this student card"></div>
-            <div class="qr-caption">SCAN TO VIEW CARD</div>
-          </div>
-        </div>
-
-        <div class="rule"></div>
-
-        <div class="details">
-          <div class="field"><label>Student ID</label><div id="studentId">Hidden in demo</div></div>
-          <div class="field"><label>Father's Name</label><div id="fatherName">Demo Father</div></div>
-          <div class="field"><label>Mother's Name</label><div id="motherName">Demo Mother</div></div>
-          <div class="field"><label>Present Address</label><div id="address">Demo address — replace before publishing</div></div>
-          <div class="field"><label>Guardian Mobile</label><div id="guardianMobile">Not displayed in demo</div></div>
-        </div>
-
-        <div class="notice">
-          Demo template only. Replace the sample values in this file before publishing.
-          Do not publish a national ID number, private address, or phone number unless you
-          have permission and are comfortable making it accessible to anyone with the link.
-        </div>
-      </div>
-    </section>
-
-    <div class="actions">
-      <button id="downloadQr" type="button">Download QR PNG</button>
-      <button class="secondary" type="button" onclick="window.print()">Print Card</button>
+      <div class="tag">STUDENT PROFILE</div>
+      <h2 class="student-name" id="studentName">Student Card</h2>
+      <div class="roll">Class Roll: <strong id="classRoll">—</strong></div>
     </div>
-    <div class="footer">QR points to this card's web address. The QR image itself is static once downloaded.</div>
-  </main>
 
-  <!-- QRCode.js creates the QR in the browser. Internet access is needed to load this library. -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script>
-    (function () {
-      const qrBox = document.getElementById('qrcode');
-      const pageUrl = window.location.href.split('#')[0];
-      if (window.QRCode) {
-        new QRCode(qrBox, {
-          text: pageUrl,
-          width: 130,
-          height: 130,
-          colorDark: '#142c48',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-      } else {
-        qrBox.textContent = 'QR library unavailable';
-      }
+    <hr>
 
-      document.getElementById('downloadQr').addEventListener('click', function () {
-        const canvas = qrBox.querySelector('canvas');
-        const img = qrBox.querySelector('img');
-        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
-        if (!dataUrl) {
-          alert('QR code is not ready yet. Check your internet connection and reload.');
-          return;
-        }
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = 'student-information-card-qr.png';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+    <div class="details">
+      <div class="field">
+        <label>FATHER'S NAME</label>
+        <div id="fatherName">—</div>
+      </div>
+      <div class="field">
+        <label>MOTHER'S NAME</label>
+        <div id="motherName">—</div>
+      </div>
+    </div>
+
+    <div class="notice" id="publicMessage">
+      Loading student information...
+    </div>
+  </div>
+</section>
+
+<div class="actions">
+  <button id="downloadQr" class="hidden">Download QR PNG</button>
+  <button class="secondary" onclick="window.print()">Print Card</button>
+  <button id="openAdmin" class="secondary">Admin Login</button>
+</div>
+
+<!-- ADMIN LOGIN -->
+<section class="panel hidden" id="loginPanel">
+  <h2>Admin Login</h2>
+
+  <form id="loginForm">
+    <label>Admin Email</label>
+    <input type="email" id="adminEmail" required>
+
+    <label>Password</label>
+    <input type="password" id="adminPassword" required>
+
+    <button type="submit">Login</button>
+    <button type="button" class="secondary" id="closeLogin">Close</button>
+  </form>
+  <div class="status" id="loginStatus"></div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section class="panel hidden" id="dashboard">
+  <h2>Admin Dashboard</h2>
+  <div class="status" id="adminStatus">Admin logged in</div>
+
+  <button id="newStudent">+ Add New Student</button>
+  <button id="logout" class="danger">Logout</button>
+
+  <hr>
+
+  <div id="studentFormBox" class="hidden">
+    <h3 id="formTitle">Add Student</h3>
+
+    <form id="studentForm">
+      <label>Student Name</label>
+      <input id="inputName" required>
+
+      <label>Class Roll</label>
+      <input id="inputRoll" required>
+
+      <label>Father's Name</label>
+      <input id="inputFather" required>
+
+      <label>Mother's Name</label>
+      <input id="inputMother" required>
+
+      <hr>
+      <h3>Private Information (Admin Only)</h3>
+
+      <label>Student NID</label>
+      <input id="inputNid">
+
+      <label>Present Address</label>
+      <textarea id="inputAddress" rows="3"></textarea>
+
+      <label>Guardian Mobile</label>
+      <input id="inputMobile" type="tel">
+
+      <button type="submit">Save Student</button>
+      <button type="button" class="secondary" id="cancelForm">Cancel</button>
+    </form>
+  </div>
+
+  <hr>
+  <h3>Student Records</h3>
+  <div id="studentList">Loading...</div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script type="module">
+import { initializeApp } from
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore, collection, doc, getDoc, getDocs,
+  setDoc, writeBatch, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyBe3m2GXVLynF6sLvJuzubEqS2rDsqy_5E",
+  authDomain: "studentidcard-c3c2a.firebaseapp.com",
+  projectId: "studentidcard-c3c2a",
+  storageBucket: "studentidcard-c3c2a.firebasestorage.app",
+  messagingSenderId: "614380617634",
+  appId: "1:614380617634:web:eb1b648789b1e1c234bcfb",
+  measurementId: "G-YSBFYTZVDQ"
+};
+
+/* ADMIN UID */
+const ADMIN_UID = "2dtBKbj57CWEUpztXDd6zjkUvHg1";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+let editingId = null;
+let currentUser = null;
+
+function message(id,text){
+  $(id).textContent = text;
+}
+
+function studentUrl(id){
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.searchParams.set("id",id);
+  return url.toString();
+}
+
+/* PUBLIC CARD */
+async function loadPublicCard(){
+  const id = new URLSearchParams(location.search).get("id");
+
+  if(!id){
+    message("studentName","Student Information Card");
+    message("classRoll","—");
+    message("fatherName","—");
+    message("motherName","—");
+    message("publicMessage","Scan a valid student QR code to view the student card.");
+    return;
+  }
+
+  try{
+    const snap = await getDoc(doc(db,"studentsPublic",id));
+
+    if(!snap.exists()){
+      message("publicMessage","Student record not found.");
+      return;
+    }
+
+    const data = snap.data();
+
+    $("studentName").textContent = data.name || "Student";
+    $("classRoll").textContent = data.classRoll || "—";
+    $("fatherName").textContent = data.fatherName || "—";
+    $("motherName").textContent = data.motherName || "—";
+    message("publicMessage","Official student profile.");
+
+    $("qrcode").innerHTML = "";
+    if(window.QRCode){
+      new QRCode($("qrcode"),{
+        text:studentUrl(id),
+        width:130,
+        height:130,
+        colorDark:"#142c48",
+        colorLight:"#ffffff",
+        correctLevel:QRCode.CorrectLevel.H
       });
-    })();
-  </script>
+      $("downloadQr").classList.remove("hidden");
+    }
+  }catch(error){
+    console.error(error);
+    message("publicMessage","Unable to load student information.");
+  }
+}
+
+$("downloadQr").addEventListener("click",()=>{
+  const canvas = $("qrcode").querySelector("canvas");
+  const img = $("qrcode").querySelector("img");
+  const url = canvas ? canvas.toDataURL("image/png") : img?.src;
+
+  if(!url){
+    alert("QR code is not ready.");
+    return;
+  }
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "student-qr.png";
+  a.click();
+});
+
+/* LOGIN PANEL */
+$("openAdmin").onclick = () =>
+  $("loginPanel").classList.toggle("hidden");
+
+$("closeLogin").onclick = () =>
+  $("loginPanel").classList.add("hidden");
+
+/* ADMIN LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  message("loginStatus","Signing in...");
+
+  try{
+    const result = await signInWithEmailAndPassword(
+      auth,
+      $("adminEmail").value.trim(),
+      $("adminPassword").value
+    );
+
+    if(result.user.uid !== ADMIN_UID){
+      await signOut(auth);
+      throw new Error("This account is not an authorized Admin.");
+    }
+
+    message("loginStatus","Login successful.");
+  }catch(error){
+    message("loginStatus",error.message);
+  }
+});
+
+/* AUTH STATE */
+onAuthStateChanged(auth,async user=>{
+  currentUser = user;
+
+  if(user && user.uid === ADMIN_UID){
+    $("loginPanel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("openAdmin").classList.add("hidden");
+    await loadStudents();
+  }else{
+    $("dashboard").classList.add("hidden");
+    $("openAdmin").classList.remove("hidden");
+
+    if(user){
+      await signOut(auth);
+    }
+  }
+});
+
+/* LOAD STUDENTS */
+async function loadStudents(){
+  $("studentList").textContent = "Loading student records...";
+
+  try{
+    const snapshot = await getDocs(collection(db,"studentsPublic"));
+    $("studentList").innerHTML = "";
+
+    if(snapshot.empty){
+      $("studentList").textContent = "No students added yet.";
+      return;
+    }
+
+    snapshot.forEach(item=>{
+      const data = item.data();
+      const row = document.createElement("div");
+      row.className = "student-row";
+
+      const name = document.createElement("strong");
+      name.textContent = data.name || "Student";
+
+      const roll = document.createElement("div");
+      roll.textContent = "Class Roll: " + (data.classRoll || "—");
+
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+      edit.onclick = () => editStudent(item.id);
+
+      const remove = document.createElement("button");
+      remove.textContent = "Delete";
+      remove.className = "danger";
+      remove.onclick = () => deleteStudent(item.id);
+
+      const qr = document.createElement("button");
+      qr.textContent = "Open Card";
+      qr.className = "secondary";
+      qr.onclick = () => window.open(studentUrl(item.id),"_blank");
+
+      row.append(name,roll,edit,remove,qr);
+      $("studentList").appendChild(row);
+    });
+  }catch(error){
+    console.error(error);
+    $("studentList").textContent =
+      "Unable to load records: " + error.message;
+  }
+}
+
+/* NEW STUDENT */
+$("newStudent").onclick = ()=>{
+  editingId = null;
+  $("studentForm").reset();
+  message("formTitle","Add Student");
+  $("studentFormBox").classList.remove("hidden");
+};
+
+$("cancelForm").onclick = ()=>{
+  $("studentFormBox").classList.add("hidden");
+  $("studentForm").reset();
+  editingId = null;
+};
+
+/* SAVE STUDENT */
+$("studentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  if(!currentUser || currentUser.uid !== ADMIN_UID){
+    alert("Admin authorization required.");
+    return;
+  }
+
+  try{
+    let id = editingId;
+
+    if(!id){
+      id = doc(collection(db,"studentsPublic")).id;
+    }
+
+    const publicData = {
+      name:$("inputName").value.trim(),
+      classRoll:$("inputRoll").value.trim(),
+      fatherName:$("inputFather").value.trim(),
+      motherName:$("inputMother").value.trim(),
+      updatedAt:serverTimestamp()
+    };
+
+    const privateData = {
+      studentNid:$("inputNid").value.trim(),
+      presentAddress:$("inputAddress").value.trim(),
+      guardianMobile:$("inputMobile").value.trim(),
+      updatedAt:serverTimestamp()
+    };
+
+    const batch = writeBatch(db);
+
+    batch.set(doc(db,"studentsPublic",id),publicData);
+    batch.set(doc(db,"studentsPrivate",id),privateData);
+
+    await batch.commit();
+
+    alert("Student saved successfully.");
+    $("studentFormBox").classList.add("hidden");
+    $("studentForm").reset();
+    editingId = null;
+
+    await loadStudents();
+  }catch(error){
+    console.error(error);
+    alert("Save failed: " + error.message);
+  }
+});
+
+/* EDIT STUDENT */
+async function editStudent(id){
+  try{
+    const publicSnap = await getDoc(doc(db,"studentsPublic",id));
+    const privateSnap = await getDoc(doc(db,"studentsPrivate",id));
+
+    if(!publicSnap.exists()){
+      alert("Student record not found.");
+      return;
+    }
+
+    const p = publicSnap.data();
+    const s = privateSnap.exists() ? privateSnap.data() : {};
+
+    editingId = id;
+
+    $("inputName").value = p.name || "";
+    $("inputRoll").value = p.classRoll || "";
+    $("inputFather").value = p.fatherName || "";
+    $("inputMother").value = p.motherName || "";
+
+    $("inputNid").value = s.studentNid || "";
+    $("inputAddress").value = s.presentAddress || "";
+    $("inputMobile").value = s.guardianMobile || "";
+
+    message("formTitle","Edit Student");
+    $("studentFormBox").classList.remove("hidden");
+    $("studentFormBox").scrollIntoView({behavior:"smooth"});
+  }catch(error){
+    alert("Could not load student: " + error.message);
+  }
+}
+
+/* DELETE STUDENT */
+async function deleteStudent(id){
+  if(!currentUser || currentUser.uid !== ADMIN_UID){
+    alert("Admin authorization required.");
+    return;
+  }
+
+  if(!confirm("Delete this student record permanently?")) return;
+
+  try{
+    const batch = writeBatch(db);
+    batch.delete(doc(db,"studentsPublic",id));
+    batch.delete(doc(db,"studentsPrivate",id));
+    await batch.commit();
+
+    alert("Student deleted.");
+    await loadStudents();
+  }catch(error){
+    alert("Delete failed: " + error.message);
+  }
+}
+
+/* LOGOUT */
+$("logout").onclick = async ()=>{
+  try{
+    await signOut(auth);
+    $("loginForm").reset();
+    message("loginStatus","Logged out.");
+  }catch(error){
+    alert(error.message);
+  }
+};
+
+loadPublicCard();
+</script>
 </body>
 </html>
