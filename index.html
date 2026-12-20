@@ -6,553 +6,907 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142c48">
 <title>Student Information Card V3</title>
+
 <style>
-:root{--navy:#142c48;--blue:#203f60;--gold:#d5b36a;--ink:#172536;--muted:#718096;--line:#e5ebf1;--bg:#f1f5f9}
+:root {
+  --navy:#142c48;
+  --blue:#203f60;
+  --gold:#d5b36a;
+  --ink:#172536;
+  --muted:#718096;
+  --line:#e5ebf1;
+  --bg:#f1f5f9;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:20px 12px;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+body{
+  margin:0;padding:20px 12px;
+  background:var(--bg);color:var(--ink);
+  font-family:Arial,sans-serif;
+}
 .container{width:min(100%,760px);margin:auto}
 header{text-align:center;margin-bottom:20px}
 header h1{color:var(--navy)}
-.card,.panel{background:white;border-radius:20px;overflow:hidden;margin-bottom:20px;box-shadow:0 12px 35px #142c4815}
-.hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;text-align:center;padding:30px 15px}
-.crest{width:55px;height:55px;margin:auto auto 12px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:15px;color:var(--gold);font-size:26px}
-.hero h2{margin:0;letter-spacing:2px}
-.hero p{color:#c9d7e5;letter-spacing:2px;font-size:12px}
+.card,.panel{
+  background:white;border-radius:20px;
+  overflow:hidden;margin-bottom:20px;
+  box-shadow:0 12px 35px #142c4815;
+}
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue));
+  color:white;text-align:center;padding:30px 15px;
+}
+.crest{
+  width:76px;height:76px;margin:0 auto 12px;
+  display:grid;place-items:center;
+}
+.college-logo{
+  width:76px;height:76px;object-fit:contain;display:block;
+}
+.hero h2{
+  margin:0 auto;max-width:100%;
+  letter-spacing:1px;font-size:clamp(17px,4vw,25px);
+}
+.hero p{
+  color:#c9d7e5;letter-spacing:2px;
+  font-size:12px;margin:10px 0 0;
+}
 .content{padding:25px}
 .center{text-align:center}
-.tag{color:#9a7836;font-size:11px;font-weight:bold;letter-spacing:2px}
-.student-name{font-size:27px;color:var(--navy);margin:10px 0}
+.tag{
+  color:#9a7836;font-size:11px;
+  font-weight:bold;letter-spacing:2px;
+}
+.student-name{
+  font-size:27px;color:var(--navy);margin:10px 0;
+}
 .roll{color:var(--muted)}
-.qr-panel{width:160px;margin:20px auto;padding:12px;border:1px solid var(--line);border-radius:15px;text-align:center}
-#qrcode{min-height:130px;display:grid;place-items:center}
-#qrcode img,#qrcode canvas{max-width:130px}
-.qr-caption{font-size:10px;color:var(--muted);margin-top:8px}
-hr{border:0;border-top:1px solid var(--line);margin:22px 0}
-.details{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.field label{display:block;font-size:10px;color:#8a98a7;font-weight:bold;letter-spacing:1px;margin-bottom:7px}
+.student-photo-frame{
+  width:140px;height:180px;margin:20px auto;
+  padding:5px;border:1px solid var(--gold);
+  border-radius:13px;background:#fff;overflow:hidden;
+}
+.student-photo{
+  display:block;width:100%;height:100%;
+  object-fit:cover;border-radius:8px;
+}
+hr{
+  border:0;border-top:1px solid var(--line);
+  margin:22px 0;
+}
+.details{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;
+}
+.field label{
+  display:block;font-size:10px;color:#8a98a7;
+  font-weight:bold;letter-spacing:1px;margin-bottom:7px;
+}
 .field div{overflow-wrap:anywhere;font-weight:600}
-.notice{background:#f4f7fb;padding:14px;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.6;margin-top:20px}
-button{border:0;border-radius:9px;padding:12px 17px;background:var(--navy);color:white;font-weight:bold;cursor:pointer;margin:4px}
+.notice{
+  background:#f4f7fb;padding:14px;border-radius:12px;
+  color:var(--muted);font-size:12px;
+  line-height:1.6;margin-top:20px;
+}
+button{
+  border:0;border-radius:9px;padding:12px 17px;
+  background:var(--navy);color:white;
+  font-weight:bold;cursor:pointer;margin:4px;
+}
 button.secondary{background:#e8edf3;color:var(--navy)}
 button.danger{background:#a83232}
-input,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #d8e0e8;border-radius:9px;font-size:14px}
+input,textarea{
+  width:100%;padding:12px;margin:7px 0 14px;
+  border:1px solid #d8e0e8;border-radius:9px;
+  font-size:14px;
+}
 label{font-size:12px;font-weight:bold;color:var(--muted)}
 .panel{padding:22px}
 .panel h2{color:var(--navy);margin-top:0}
 .hidden{display:none!important}
-.student-row{border:1px solid var(--line);padding:12px;border-radius:10px;margin:10px 0}
+.student-row{
+  border:1px solid var(--line);padding:12px;
+  border-radius:10px;margin:10px 0;
+}
 .actions{text-align:center;margin:18px 0}
 .status{font-size:13px;color:var(--muted);margin:10px 0}
-@media(max-width:540px){.details{grid-template-columns:1fr}.content{padding:20px}}
-@media print{body{background:white;padding:0}header,.actions,.panel,.notice{display:none!important}.card{box-shadow:none}}
+
+@media(max-width:540px){
+  .details{grid-template-columns:1fr}
+  .content{padding:20px}
+  .college-logo{width:72px;height:72px}
+  .crest{width:72px;height:72px}
+}
+@media print{
+  body{background:white;padding:0}
+  header,.actions,.panel,.notice{display:none!important}
+  .card{box-shadow:none}
+}
 </style>
 </head>
+
 <body>
 <div class="container">
 
 <header>
-<div class="tag">DIGITAL STUDENT IDENTITY</div>
-<h1>Student Information Card</h1>
+  <div class="tag">DIGITAL STUDENT IDENTITY</div>
+  <h1>Student Information Card</h1>
 </header>
 
 <section class="card">
-<div class="hero">
-<div class="crest">S</div>
-<h2>STUDENT INFORMATION</h2>
-<p>OFFICIAL STUDENT PROFILE</p>
-</div>
 
-<div class="content">
-<div class="center">
-<div class="qr-panel">
-<div id="qrcode"></div>
-<div class="qr-caption">SCAN TO VIEW CARD</div>
-</div>
-<div class="tag">STUDENT PROFILE</div>
-<h2 class="student-name" id="studentName">Student Card</h2>
-<div class="roll">Class Roll: <strong id="classRoll">—</strong></div>
-</div>
-<hr>
-<div class="details">
-<div class="field"><label>FATHER'S NAME</label><div id="fatherName">—</div></div>
-<div class="field"><label>MOTHER'S NAME</label><div id="motherName">—</div></div>
-<div class="field"><label>COLLEGE</label><div id="collegeName">—</div></div>
-<div class="field"><label>COLLEGE ADDRESS</label><div id="collegeAddress">—</div></div>
-<div class="field"><label>COLLEGE EMAIL</label><div id="collegeEmail">—</div></div>
-<div class="field"><label>COLLEGE WEBSITE</label><div id="collegeWebsite">—</div></div>
-</div>
-<div class="notice" id="returnNotice">If this card is found, please contact the college office.</div>
-<div class="notice" id="publicMessage">Loading student information...</div>
-</div>
+  <div class="hero">
+    <div class="crest">
+      <img
+        class="college-logo"
+        src="college-logo.png"
+        alt="College Logo"
+      >
+    </div>
+
+    <h2 id="collegeHeaderName">
+      Kabi Nazrul Govt. College, Dhaka
+    </h2>
+
+    <p>OFFICIAL STUDENT PROFILE</p>
+  </div>
+
+  <div class="content">
+
+    <div class="center">
+
+      <div class="student-photo-frame">
+        <img
+          class="student-photo"
+          src="student-photo-passport.webp"
+          alt="Student Photograph"
+        >
+      </div>
+
+      <div class="tag">STUDENT PROFILE</div>
+
+      <h2 class="student-name" id="studentName">
+        Student Card
+      </h2>
+
+      <div class="roll">
+        Class Roll: <strong id="classRoll">—</strong>
+      </div>
+
+    </div>
+
+    <hr>
+
+    <div class="details">
+
+      <div class="field">
+        <label>FATHER'S NAME</label>
+        <div id="fatherName">—</div>
+      </div>
+
+      <div class="field">
+        <label>MOTHER'S NAME</label>
+        <div id="motherName">—</div>
+      </div>
+
+      <div class="field">
+        <label>COLLEGE</label>
+        <div id="collegeName">—</div>
+      </div>
+
+      <div class="field">
+        <label>COLLEGE ADDRESS</label>
+        <div id="collegeAddress">—</div>
+      </div>
+
+      <div class="field">
+        <label>COLLEGE EMAIL</label>
+        <div id="collegeEmail">—</div>
+      </div>
+
+      <div class="field">
+        <label>COLLEGE WEBSITE</label>
+        <div id="collegeWebsite">—</div>
+      </div>
+
+    </div>
+
+    <div class="notice" id="returnNotice">
+      If this card is found, please contact the college office.
+    </div>
+
+    <div class="notice" id="publicMessage">
+      Loading student information...
+    </div>
+
+  </div>
 </section>
 
 <div class="actions">
-<button id="downloadQr" class="hidden">Download QR PNG</button>
-<button class="secondary" onclick="window.print()">Print Card</button>
-<button id="openAdmin" class="secondary">Admin Login</button>
+  <button class="secondary" onclick="window.print()">
+    Print Card
+  </button>
+
+  <button id="openAdmin" class="secondary">
+    Admin Login
+  </button>
 </div>
 
 <section class="panel hidden" id="loginPanel">
-<h2>Admin Login</h2>
-<form id="loginForm">
-<label>Admin Email</label>
-<input type="email" id="adminEmail" required>
-<label>Password</label>
-<input type="password" id="adminPassword" required>
-<button type="submit">Login</button>
-<button type="button" class="secondary" id="closeLogin">Close</button>
-</form>
-<div class="status" id="loginStatus"></div>
+
+  <h2>Admin Login</h2>
+
+  <form id="loginForm">
+
+    <label>Admin Email</label>
+    <input type="email" id="adminEmail" required>
+
+    <label>Password</label>
+    <input type="password" id="adminPassword" required>
+
+    <button type="submit">Login</button>
+
+    <button type="button" class="secondary" id="closeLogin">
+      Close
+    </button>
+
+  </form>
+
+  <div class="status" id="loginStatus"></div>
+
 </section>
 
 <section class="panel hidden" id="dashboard">
-<h2>Admin Dashboard</h2>
-<div class="status" id="adminStatus">Admin logged in</div>
-<button id="newStudent">+ Add New Student</button>
-<button id="logout" class="danger">Logout</button>
-<hr>
 
-<div id="studentFormBox" class="hidden">
-<h3 id="formTitle">Add Student</h3>
-<form id="studentForm">
-<label>Student Name</label>
-<input id="inputName" required>
-<label>Class Roll</label>
-<input id="inputRoll" required>
-<label>Father's Name</label>
-<input id="inputFather" required>
-<label>Mother's Name</label>
-<input id="inputMother" required>
+  <h2>Admin Dashboard</h2>
 
-<hr>
-<h3>Additional Public College Information</h3>
-<label>College Name</label>
-<input id="inputCollegeName">
-<label>College Address</label>
-<textarea id="inputCollegeAddress" rows="2"></textarea>
-<label>College Email</label>
-<input id="inputCollegeEmail" type="email">
-<label>College Website</label>
-<input id="inputCollegeWebsite">
-<label>Return Notice</label>
-<textarea id="inputReturnNotice" rows="2"></textarea>
+  <div class="status" id="adminStatus">
+    Admin logged in
+  </div>
 
-<hr>
-<h3>Private Information (Admin Only)</h3>
-<label>Student NID</label>
-<input id="inputNid">
-<label>Present Address</label>
-<textarea id="inputAddress" rows="3"></textarea>
-<label>Guardian Mobile</label>
-<input id="inputMobile" type="tel">
+  <button id="newStudent">+ Add New Student</button>
 
-<button type="submit">Save Student</button>
-<button type="button" class="secondary" id="cancelForm">Cancel</button>
-</form>
-</div>
+  <button id="logout" class="danger">
+    Logout
+  </button>
 
-<hr>
-<h3>Student Records</h3>
-<div id="studentList">Loading...</div>
+  <hr>
+
+  <div id="studentFormBox" class="hidden">
+
+    <h3 id="formTitle">Add Student</h3>
+
+    <form id="studentForm">
+
+      <label>Student Name</label>
+      <input id="inputName" required>
+
+      <label>Class Roll</label>
+      <input id="inputRoll" required>
+
+      <label>Father's Name</label>
+      <input id="inputFather" required>
+
+      <label>Mother's Name</label>
+      <input id="inputMother" required>
+
+      <hr>
+
+      <h3>Additional Public College Information</h3>
+
+      <label>College Name</label>
+      <input id="inputCollegeName">
+
+      <label>College Address</label>
+      <textarea id="inputCollegeAddress" rows="2"></textarea>
+
+      <label>College Email</label>
+      <input id="inputCollegeEmail" type="email">
+
+      <label>College Website</label>
+      <input id="inputCollegeWebsite">
+
+      <label>Return Notice</label>
+      <textarea id="inputReturnNotice" rows="2"></textarea>
+
+      <hr>
+
+      <h3>Private Information (Admin Only)</h3>
+
+      <label>Student NID</label>
+      <input id="inputNid">
+
+      <label>Present Address</label>
+      <textarea id="inputAddress" rows="3"></textarea>
+
+      <label>Guardian Mobile</label>
+      <input id="inputMobile" type="tel">
+
+      <button type="submit">Save Student</button>
+
+      <button type="button" class="secondary" id="cancelForm">
+        Cancel
+      </button>
+
+    </form>
+  </div>
+
+  <hr>
+
+  <h3>Student Records</h3>
+
+  <div id="studentList">Loading...</div>
+
 </section>
-</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-getFirestore,collection,doc,getDoc,getDocs,
-writeBatch,serverTimestamp,deleteField,updateDoc
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  writeBatch,
+  serverTimestamp,
+  deleteField,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* FIREBASE CONFIG */
-const firebaseConfig={
-apiKey:"AIzaSyBe3m2GXVLynF6sLvJuzubEqS2rDsqy_5E",
-authDomain:"studentidcard-c3c2a.firebaseapp.com",
-projectId:"studentidcard-c3c2a",
-storageBucket:"studentidcard-c3c2a.firebasestorage.app",
-messagingSenderId:"614380617634",
-appId:"1:614380617634:web:eb1b648789b1e1c234bcfb",
-measurementId:"G-YSBFYTZVDQ"
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBe3m2GXVLynF6sLvJuzubEqS2rDsqy_5E",
+  authDomain: "studentidcard-c3c2a.firebaseapp.com",
+  projectId: "studentidcard-c3c2a",
+  storageBucket: "studentidcard-c3c2a.firebasestorage.app",
+  messagingSenderId: "614380617634",
+  appId: "1:614380617634:web:eb1b648789b1e1c234bcfb",
+  measurementId: "G-YSBFYTZVDQ"
 };
 
 /* ADMIN UID */
-const ADMIN_UID="2dtBKbj57CWEUpztXDd6zjkUvHg1";
+
+const ADMIN_UID = "2dtBKbj57CWEUpztXDd6zjkUvHg1";
 
 /* TARGET STUDENT DOCUMENT */
-const TARGET_STUDENT_ID="TXcOprFHGVPgx5Y9p8h1";
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-const $=id=>document.getElementById(id);
+const TARGET_STUDENT_ID = "TXcOprFHGVPgx5Y9p8h1";
 
-let editingId=null;
-let currentUser=null;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+let editingId = null;
+let currentUser = null;
 
 function message(id,text){
-$(id).textContent=text;
+  $(id).textContent = text;
 }
 
 function studentUrl(id){
-const url=new URL(window.location.href);
-url.search="";
-url.searchParams.set("id",id);
-return url.toString();
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.searchParams.set("id",id);
+  return url.toString();
 }
 
 /* PUBLIC CARD */
+
 async function loadPublicCard(){
-const id=new URLSearchParams(location.search).get("id")||TARGET_STUDENT_ID;
 
-try{
-const snap=await getDoc(doc(db,"studentsPublic",id));
+  const id =
+    new URLSearchParams(location.search).get("id")
+    || TARGET_STUDENT_ID;
 
-if(!snap.exists()){
-message("publicMessage","Student record not found.");
-return;
+  try{
+
+    const snap = await getDoc(
+      doc(db,"studentsPublic",id)
+    );
+
+    if(!snap.exists()){
+      message("publicMessage","Student record not found.");
+      return;
+    }
+
+    const data = snap.data();
+
+    $("studentName").textContent = data.name || "Student";
+
+    $("classRoll").textContent = data.classRoll || "—";
+
+    $("fatherName").textContent = data.fatherName || "—";
+
+    $("motherName").textContent = data.motherName || "—";
+
+    $("collegeName").textContent = data.collegeName || "—";
+
+    $("collegeHeaderName").textContent =
+      data.collegeName || "Kabi Nazrul Govt. College, Dhaka";
+
+    $("collegeAddress").textContent = data.collegeAddress || "—";
+
+    $("collegeEmail").textContent = data.collegeEmail || "—";
+
+    $("collegeWebsite").textContent = data.collegeWebsite || "—";
+
+    $("returnNotice").textContent = data.returnNotice ||
+      "If this card is found, please contact the college office.";
+
+    message("publicMessage","Official student profile.");
+
+  }catch(error){
+
+    console.error(error);
+
+    message("publicMessage","Unable to load student information.");
+
+  }
 }
-
-const data=snap.data();
-
-$("studentName").textContent=data.name||"Student";
-$("classRoll").textContent=data.classRoll||"—";
-$("fatherName").textContent=data.fatherName||"—";
-$("motherName").textContent=data.motherName||"—";
-$("collegeName").textContent=data.collegeName||"—";
-$("collegeAddress").textContent=data.collegeAddress||"—";
-$("collegeEmail").textContent=data.collegeEmail||"—";
-$("collegeWebsite").textContent=data.collegeWebsite||"—";
-
-$("returnNotice").textContent=data.returnNotice||
-"If this card is found, please contact the college office.";
-
-message("publicMessage","Official student profile.");
-$("qrcode").innerHTML="";
-
-if(window.QRCode){
-new QRCode($("qrcode"),{
-text:studentUrl(id),
-width:130,
-height:130,
-colorDark:"#142c48",
-colorLight:"#ffffff",
-correctLevel:QRCode.CorrectLevel.H
-});
-$("downloadQr").classList.remove("hidden");
-}
-}catch(error){
-console.error(error);
-message("publicMessage","Unable to load student information.");
-}
-}
-
-/* DOWNLOAD QR */
-$("downloadQr").addEventListener("click",()=>{
-const canvas=$("qrcode").querySelector("canvas");
-const img=$("qrcode").querySelector("img");
-const url=canvas?canvas.toDataURL("image/png"):img?.src;
-
-if(!url){alert("QR code is not ready.");return;}
-
-const a=document.createElement("a");
-a.href=url;
-a.download="student-qr.png";
-a.click();
-});
 
 /* LOGIN PANEL */
-$("openAdmin").onclick=()=>$("loginPanel").classList.toggle("hidden");
-$("closeLogin").onclick=()=>$("loginPanel").classList.add("hidden");
+
+$("openAdmin").onclick = () =>
+  $("loginPanel").classList.toggle("hidden");
+
+$("closeLogin").onclick = () =>
+  $("loginPanel").classList.add("hidden");
 
 /* ADMIN LOGIN */
+
 $("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
-message("loginStatus","Signing in...");
 
-try{
-const result=await signInWithEmailAndPassword(
-auth,
-$("adminEmail").value.trim(),
-$("adminPassword").value
-);
+  e.preventDefault();
 
-if(result.user.uid!==ADMIN_UID){
-await signOut(auth);
-throw new Error("This account is not an authorized Admin.");
-}
-message("loginStatus","Login successful.");
-}catch(error){
-message("loginStatus",error.message);
-}
+  message("loginStatus","Signing in...");
+
+  try{
+
+    const result = await signInWithEmailAndPassword(
+      auth,
+      $("adminEmail").value.trim(),
+      $("adminPassword").value
+    );
+
+    if(result.user.uid !== ADMIN_UID){
+
+      await signOut(auth);
+
+      throw new Error("This account is not an authorized Admin.");
+
+    }
+
+    message("loginStatus","Login successful.");
+
+  }catch(error){
+
+    message("loginStatus",error.message);
+
+  }
+
 });
-
-/*
-REMOVE IDENTITY FIELDS FROM PRIVATE RECORDS.
-This removes only duplicate identity fields from studentsPrivate.
-It does not delete name or roll from studentsPublic.
-*/
-async function removeIdentityFieldsFromPrivateRecords(){
-if(!currentUser||currentUser.uid!==ADMIN_UID)return;
-
-try{
-const snapshot=await getDocs(collection(db,"studentsPrivate"));
-let cleanedCount=0;
-
-for(const item of snapshot.docs){
-const data=item.data();
-const changes={};
-
-const fieldsToRemove=[
-"name",
-"studentName",
-"classRoll",
-"studentClassRoll"
-];
-
-for(const field of fieldsToRemove){
-if(Object.prototype.hasOwnProperty.call(data,field)){
-changes[field]=deleteField();
-}
-}
-
-if(Object.keys(changes).length){
-await updateDoc(doc(db,"studentsPrivate",item.id),changes);
-cleanedCount++;
-}
-}
-
-message(
-"adminStatus",
-"Admin logged in. Private identity cleanup complete. Records updated: "+cleanedCount
-);
-
-}catch(error){
-console.error("Private identity-field cleanup failed:",error);
-message(
-"adminStatus",
-"Admin logged in. Could not clean old private fields: "+error.message
-);
-}
-}
 
 /* AUTH STATE */
+
 onAuthStateChanged(auth,async user=>{
-currentUser=user;
 
-if(user&&user.uid===ADMIN_UID){
-$("loginPanel").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-$("openAdmin").classList.add("hidden");
+  currentUser = user;
 
-await removeIdentityFieldsFromPrivateRecords();
-await loadStudents();
-}else{
-$("dashboard").classList.add("hidden");
-$("openAdmin").classList.remove("hidden");
+  if(user && user.uid === ADMIN_UID){
 
-if(user)await signOut(auth);
-}
+    $("loginPanel").classList.add("hidden");
+
+    $("dashboard").classList.remove("hidden");
+
+    $("openAdmin").classList.add("hidden");
+
+    await removeIdentityFieldsFromPrivateRecords();
+
+    await loadStudents();
+
+  }else{
+
+    $("dashboard").classList.add("hidden");
+
+    $("openAdmin").classList.remove("hidden");
+
+    if(user){
+      await signOut(auth);
+    }
+
+  }
+
 });
+
+/* REMOVE NAME AND CLASS ROLL FROM PRIVATE RECORDS */
+
+async function removeIdentityFieldsFromPrivateRecords(){
+
+  if(!currentUser || currentUser.uid !== ADMIN_UID) return;
+
+  try{
+
+    const snapshot = await getDocs(
+      collection(db,"studentsPrivate")
+    );
+
+    for(const item of snapshot.docs){
+
+      const data = item.data();
+
+      const changes = {};
+
+      if(Object.prototype.hasOwnProperty.call(data,"name"))
+        changes.name = deleteField();
+
+      if(Object.prototype.hasOwnProperty.call(data,"studentName"))
+        changes.studentName = deleteField();
+
+      if(Object.prototype.hasOwnProperty.call(data,"classRoll"))
+        changes.classRoll = deleteField();
+
+      if(Object.prototype.hasOwnProperty.call(data,"studentClassRoll"))
+        changes.studentClassRoll = deleteField();
+
+      if(Object.keys(changes).length){
+
+        await updateDoc(
+          doc(db,"studentsPrivate",item.id),
+          changes
+        );
+
+      }
+
+    }
+
+  }catch(error){
+
+    console.error("Private identity-field cleanup failed:",error);
+
+    message(
+      "adminStatus",
+      "Admin logged in. Could not clean old private fields: " + error.message
+    );
+
+  }
+
+}
 
 /* LOAD STUDENTS */
+
 async function loadStudents(){
-$("studentList").textContent="Loading student records...";
 
-try{
-const snapshot=await getDocs(collection(db,"studentsPublic"));
-$("studentList").innerHTML="";
+  $("studentList").textContent = "Loading student records...";
 
-if(snapshot.empty){
-$("studentList").textContent="No students added yet.";
-return;
-}
+  try{
 
-snapshot.forEach(item=>{
-const data=item.data();
-const row=document.createElement("div");
-row.className="student-row";
+    const snapshot = await getDocs(
+      collection(db,"studentsPublic")
+    );
 
-const name=document.createElement("strong");
-name.textContent=data.name||"Student";
+    $("studentList").innerHTML = "";
 
-const roll=document.createElement("div");
-roll.textContent="Class Roll: "+(data.classRoll||"—");
+    if(snapshot.empty){
 
-const edit=document.createElement("button");
-edit.textContent="Edit";
-edit.onclick=()=>editStudent(item.id);
+      $("studentList").textContent = "No students added yet.";
 
-const remove=document.createElement("button");
-remove.textContent="Delete";
-remove.className="danger";
-remove.onclick=()=>deleteStudent(item.id);
+      return;
 
-const qr=document.createElement("button");
-qr.textContent="Open Card";
-qr.className="secondary";
-qr.onclick=()=>window.open(studentUrl(item.id),"_blank");
+    }
 
-row.append(name,roll,edit,remove,qr);
-$("studentList").appendChild(row);
-});
+    snapshot.forEach(item=>{
 
-}catch(error){
-console.error(error);
-$("studentList").textContent="Unable to load records: "+error.message;
-}
+      const data = item.data();
+
+      const row = document.createElement("div");
+
+      row.className = "student-row";
+
+      const name = document.createElement("strong");
+
+      name.textContent = data.name || "Student";
+
+      const roll = document.createElement("div");
+
+      roll.textContent = "Class Roll: " + (data.classRoll || "—");
+
+      const edit = document.createElement("button");
+
+      edit.textContent = "Edit";
+
+      edit.onclick = () => editStudent(item.id);
+
+      const remove = document.createElement("button");
+
+      remove.textContent = "Delete";
+
+      remove.className = "danger";
+
+      remove.onclick = () => deleteStudent(item.id);
+
+      const openCard = document.createElement("button");
+
+      openCard.textContent = "Open Card";
+
+      openCard.className = "secondary";
+
+      openCard.onclick = () =>
+        window.open(studentUrl(item.id),"_blank");
+
+      row.append(name,roll,edit,remove,openCard);
+
+      $("studentList").appendChild(row);
+
+    });
+
+  }catch(error){
+
+    console.error(error);
+
+    $("studentList").textContent =
+      "Unable to load records: " + error.message;
+
+  }
+
 }
 
 /* NEW STUDENT */
-$("newStudent").onclick=()=>{
-editingId=null;
-$("studentForm").reset();
-message("formTitle","Add Student");
-$("studentFormBox").classList.remove("hidden");
+
+$("newStudent").onclick = ()=>{
+
+  editingId = null;
+
+  $("studentForm").reset();
+
+  message("formTitle","Add Student");
+
+  $("studentFormBox").classList.remove("hidden");
+
 };
 
-$("cancelForm").onclick=()=>{
-$("studentFormBox").classList.add("hidden");
-$("studentForm").reset();
-editingId=null;
+$("cancelForm").onclick = ()=>{
+
+  $("studentFormBox").classList.add("hidden");
+
+  $("studentForm").reset();
+
+  editingId = null;
+
 };
 
 /* SAVE STUDENT */
+
 $("studentForm").addEventListener("submit",async e=>{
-e.preventDefault();
 
-if(!currentUser||currentUser.uid!==ADMIN_UID){
-alert("Admin authorization required.");
-return;
-}
+  e.preventDefault();
 
-try{
-let id=editingId;
+  if(!currentUser || currentUser.uid !== ADMIN_UID){
 
-if(!id){
-id=doc(collection(db,"studentsPublic")).id;
-}
+    alert("Admin authorization required.");
 
-const publicData={
-name:$("inputName").value.trim(),
-classRoll:$("inputRoll").value.trim(),
-fatherName:$("inputFather").value.trim(),
-motherName:$("inputMother").value.trim(),
-collegeName:$("inputCollegeName").value.trim(),
-collegeAddress:$("inputCollegeAddress").value.trim(),
-collegeEmail:$("inputCollegeEmail").value.trim(),
-collegeWebsite:$("inputCollegeWebsite").value.trim(),
-returnNotice:$("inputReturnNotice").value.trim(),
-updatedAt:serverTimestamp()
-};
+    return;
 
-const privateData={
-studentNid:$("inputNid").value.trim(),
-presentAddress:$("inputAddress").value.trim(),
-guardianMobile:$("inputMobile").value.trim(),
-updatedAt:serverTimestamp()
-};
+  }
 
-const batch=writeBatch(db);
-batch.set(doc(db,"studentsPublic",id),publicData);
-batch.set(doc(db,"studentsPrivate",id),privateData);
+  try{
 
-await batch.commit();
+    let id = editingId;
 
-alert("Student saved successfully.");
-$("studentFormBox").classList.add("hidden");
-$("studentForm").reset();
-editingId=null;
+    if(!id){
 
-await loadStudents();
+      id = doc(collection(db,"studentsPublic")).id;
 
-}catch(error){
-console.error(error);
-alert("Save failed: "+error.message);
-}
+    }
+
+    const publicData = {
+
+      name:$("inputName").value.trim(),
+
+      classRoll:$("inputRoll").value.trim(),
+
+      fatherName:$("inputFather").value.trim(),
+
+      motherName:$("inputMother").value.trim(),
+
+      collegeName:$("inputCollegeName").value.trim(),
+
+      collegeAddress:$("inputCollegeAddress").value.trim(),
+
+      collegeEmail:$("inputCollegeEmail").value.trim(),
+
+      collegeWebsite:$("inputCollegeWebsite").value.trim(),
+
+      returnNotice:$("inputReturnNotice").value.trim(),
+
+      updatedAt:serverTimestamp()
+
+    };
+
+    const privateData = {
+
+      studentNid:$("inputNid").value.trim(),
+
+      presentAddress:$("inputAddress").value.trim(),
+
+      guardianMobile:$("inputMobile").value.trim(),
+
+      updatedAt:serverTimestamp()
+
+    };
+
+    const batch = writeBatch(db);
+
+    batch.set(
+      doc(db,"studentsPublic",id),
+      publicData
+    );
+
+    batch.set(
+      doc(db,"studentsPrivate",id),
+      privateData
+    );
+
+    await batch.commit();
+
+    alert("Student saved successfully.");
+
+    $("studentFormBox").classList.add("hidden");
+
+    $("studentForm").reset();
+
+    editingId = null;
+
+    await loadStudents();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("Save failed: " + error.message);
+
+  }
+
 });
 
 /* EDIT STUDENT */
+
 async function editStudent(id){
-try{
-const publicSnap=await getDoc(doc(db,"studentsPublic",id));
-const privateSnap=await getDoc(doc(db,"studentsPrivate",id));
 
-if(!publicSnap.exists()){
-alert("Student record not found.");
-return;
-}
+  try{
 
-const p=publicSnap.data();
-const s=privateSnap.exists()?privateSnap.data():{};
+    const publicSnap = await getDoc(
+      doc(db,"studentsPublic",id)
+    );
 
-editingId=id;
+    const privateSnap = await getDoc(
+      doc(db,"studentsPrivate",id)
+    );
 
-$("inputName").value=p.name||"";
-$("inputRoll").value=p.classRoll||"";
-$("inputFather").value=p.fatherName||"";
-$("inputMother").value=p.motherName||"";
+    if(!publicSnap.exists()){
 
-$("inputCollegeName").value=p.collegeName||"";
-$("inputCollegeAddress").value=p.collegeAddress||"";
-$("inputCollegeEmail").value=p.collegeEmail||"";
-$("inputCollegeWebsite").value=p.collegeWebsite||"";
-$("inputReturnNotice").value=p.returnNotice||"";
+      alert("Student record not found.");
 
-$("inputNid").value=s.studentNid||"";
-$("inputAddress").value=s.presentAddress||"";
-$("inputMobile").value=s.guardianMobile||"";
+      return;
 
-message("formTitle","Edit Student");
-$("studentFormBox").classList.remove("hidden");
-$("studentFormBox").scrollIntoView({behavior:"smooth"});
+    }
 
-}catch(error){
-alert("Could not load student: "+error.message);
-}
+    const p = publicSnap.data();
+
+    const s = privateSnap.exists() ? privateSnap.data() : {};
+
+    editingId = id;
+
+    $("inputName").value = p.name || "";
+
+    $("inputRoll").value = p.classRoll || "";
+
+    $("inputFather").value = p.fatherName || "";
+
+    $("inputMother").value = p.motherName || "";
+
+    $("inputCollegeName").value = p.collegeName || "";
+
+    $("inputCollegeAddress").value = p.collegeAddress || "";
+
+    $("inputCollegeEmail").value = p.collegeEmail || "";
+
+    $("inputCollegeWebsite").value = p.collegeWebsite || "";
+
+    $("inputReturnNotice").value = p.returnNotice || "";
+
+    $("inputNid").value = s.studentNid || "";
+
+    $("inputAddress").value = s.presentAddress || "";
+
+    $("inputMobile").value = s.guardianMobile || "";
+
+    message("formTitle","Edit Student");
+
+    $("studentFormBox").classList.remove("hidden");
+
+    $("studentFormBox").scrollIntoView({
+      behavior:"smooth"
+    });
+
+  }catch(error){
+
+    alert("Could not load student: " + error.message);
+
+  }
+
 }
 
 /* DELETE STUDENT */
+
 async function deleteStudent(id){
-if(!currentUser||currentUser.uid!==ADMIN_UID){
-alert("Admin authorization required.");
-return;
-}
 
-if(!confirm("Delete this student record permanently?"))return;
+  if(!currentUser || currentUser.uid !== ADMIN_UID){
 
-try{
-const batch=writeBatch(db);
-batch.delete(doc(db,"studentsPublic",id));
-batch.delete(doc(db,"studentsPrivate",id));
-await batch.commit();
+    alert("Admin authorization required.");
 
-alert("Student deleted.");
-await loadStudents();
+    return;
 
-}catch(error){
-alert("Delete failed: "+error.message);
-}
+  }
+
+  if(!confirm("Delete this student record permanently?")) return;
+
+  try{
+
+    const batch = writeBatch(db);
+
+    batch.delete(doc(db,"studentsPublic",id));
+
+    batch.delete(doc(db,"studentsPrivate",id));
+
+    await batch.commit();
+
+    alert("Student deleted.");
+
+    await loadStudents();
+
+  }catch(error){
+
+    alert("Delete failed: " + error.message);
+
+  }
+
 }
 
 /* LOGOUT */
-$("logout").onclick=async()=>{
-try{
-await signOut(auth);
-$("loginForm").reset();
-message("loginStatus","Logged out.");
-}catch(error){
-alert(error.message);
-}
+
+$("logout").onclick = async ()=>{
+
+  try{
+
+    await signOut(auth);
+
+    $("loginForm").reset();
+
+    message("loginStatus","Logged out.");
+
+  }catch(error){
+
+    alert(error.message);
+
+  }
+
 };
 
 loadPublicCard();
+
 </script>
 </body>
 </html>
