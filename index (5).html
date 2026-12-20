@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#142c48">
+  <title>Student Information Card</title>
+  <meta name="description" content="A premium student information card with a scannable QR code.">
+  <style>
+    :root {
+      --navy: #142c48;
+      --navy-2: #203f60;
+      --ink: #172536;
+      --muted: #66788a;
+      --line: #e5ebf1;
+      --paper: #ffffff;
+      --bg: #f1f5f9;
+      --gold: #d5b36a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at top, #e4edf6, var(--bg) 55%);
+      color: var(--ink); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .wrap { width: min(100%, 760px); }
+    .topline { text-align: center; margin-bottom: 18px; }
+    .topline .eyebrow { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .topline h1 { margin: 8px 0 0; font-size: clamp(23px, 4vw, 32px); color: var(--navy); }
+    .card {
+      overflow: hidden; border-radius: 24px; background: var(--paper);
+      box-shadow: 0 22px 65px rgba(20, 44, 72, .16);
+      border: 1px solid rgba(20, 44, 72, .08);
+    }
+    .hero {
+      position: relative; padding: 30px clamp(20px, 5vw, 42px) 26px;
+      color: white; text-align: center;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    }
+    .hero:after {
+      content: ""; position: absolute; width: 190px; height: 190px; border: 1px solid rgba(255,255,255,.10);
+      border-radius: 50%; right: -70px; top: -105px;
+    }
+    .crest {
+      width: 54px; height: 54px; margin: 0 auto 13px; display: grid; place-items: center;
+      border: 1px solid rgba(213,179,106,.8); border-radius: 16px; color: var(--gold);
+      font-size: 25px; font-weight: 800;
+    }
+    .hero h2 { position: relative; margin: 0; font-size: clamp(20px, 4vw, 27px); letter-spacing: .08em; }
+    .hero p { position: relative; margin: 9px 0 0; color: #c9d7e5; font-size: 11px; letter-spacing: .2em; font-weight: 700; }
+    .main { padding: 26px clamp(18px, 5vw, 42px) 32px; }
+    .identity { display: grid; grid-template-columns: 1fr 154px; gap: 24px; align-items: center; }
+    .tag { color: #9a7836; font-size: 10px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    .student-name { margin: 7px 0 5px; font-size: 25px; color: var(--navy); }
+    .roll { color: var(--muted); font-size: 13px; }
+    .qr-panel {
+      display: grid; place-items: center; padding: 11px; border: 1px solid var(--line);
+      border-radius: 16px; background: white; min-height: 154px;
+    }
+    #qrcode { width: 130px; height: 130px; display: grid; place-items: center; }
+    #qrcode img, #qrcode canvas { max-width: 130px; max-height: 130px; }
+    .qr-caption { margin-top: 7px; font-size: 9px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
+    .rule { height: 1px; background: var(--line); margin: 25px 0 20px; }
+    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+    .field label { display: block; margin-bottom: 6px; color: #8a98a7; font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .field div { color: var(--ink); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .notice { margin-top: 24px; padding: 12px 14px; border-radius: 12px; background: #f6f8fb; color: #647487; font-size: 11px; line-height: 1.55; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+    button {
+      border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer;
+      font-weight: 750; font-size: 12px; background: var(--navy); color: white;
+    }
+    button.secondary { background: white; color: var(--navy); border: 1px solid #d7e0e9; }
+    button:focus-visible { outline: 3px solid #d5b36a; outline-offset: 3px; }
+    .footer { text-align: center; margin-top: 17px; color: #8291a0; font-size: 10px; }
+    @media (max-width: 540px) {
+      body { padding: 18px 12px; }
+      .identity { grid-template-columns: 1fr; }
+      .qr-panel { width: 158px; justify-self: center; grid-row: 1; }
+      .identity-copy { text-align: center; }
+      .details { grid-template-columns: 1fr; gap: 15px; }
+      .hero { padding-top: 25px; }
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .topline, .actions, .footer { display: none; }
+      .card { box-shadow: none; border: 1px solid #dce3ea; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topline">
+      <div class="eyebrow">Digital Student Identity</div>
+      <h1>Student Information Card</h1>
+    </header>
+
+    <section class="card" aria-label="Student information card">
+      <div class="hero">
+        <div class="crest" aria-hidden="true">S</div>
+        <h2>STUDENT INFORMATION</h2>
+        <p>OFFICIAL STUDENT PROFILE</p>
+      </div>
+
+      <div class="main">
+        <div class="identity">
+          <div class="identity-copy">
+            <div class="tag">Student profile</div>
+            <h3 class="student-name" id="studentName">Demo Student</h3>
+            <div class="roll">Class Roll: <strong id="classRoll">DEMO-0001</strong></div>
+          </div>
+          <div class="qr-panel">
+            <div id="qrcode" aria-label="QR code linking to this student card"></div>
+            <div class="qr-caption">SCAN TO VIEW CARD</div>
+          </div>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="details">
+          <div class="field"><label>Student ID</label><div id="studentId">Hidden in demo</div></div>
+          <div class="field"><label>Father's Name</label><div id="fatherName">Demo Father</div></div>
+          <div class="field"><label>Mother's Name</label><div id="motherName">Demo Mother</div></div>
+          <div class="field"><label>Present Address</label><div id="address">Demo address — replace before publishing</div></div>
+          <div class="field"><label>Guardian Mobile</label><div id="guardianMobile">Not displayed in demo</div></div>
+        </div>
+
+        <div class="notice">
+          Demo template only. Replace the sample values in this file before publishing.
+          Do not publish a national ID number, private address, or phone number unless you
+          have permission and are comfortable making it accessible to anyone with the link.
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="downloadQr" type="button">Download QR PNG</button>
+      <button class="secondary" type="button" onclick="window.print()">Print Card</button>
+    </div>
+    <div class="footer">QR points to this card's web address. The QR image itself is static once downloaded.</div>
+  </main>
+
+  <!-- QRCode.js creates the QR in the browser. Internet access is needed to load this library. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    (function () {
+      const qrBox = document.getElementById('qrcode');
+      const pageUrl = window.location.href.split('#')[0];
+      if (window.QRCode) {
+        new QRCode(qrBox, {
+          text: pageUrl,
+          width: 130,
+          height: 130,
+          colorDark: '#142c48',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        qrBox.textContent = 'QR library unavailable';
+      }
+
+      document.getElementById('downloadQr').addEventListener('click', function () {
+        const canvas = qrBox.querySelector('canvas');
+        const img = qrBox.querySelector('img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+        if (!dataUrl) {
+          alert('QR code is not ready yet. Check your internet connection and reload.');
+          return;
+        }
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = 'student-information-card-qr.png';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      });
+    })();
+  </script>
+</body>
+</html>
