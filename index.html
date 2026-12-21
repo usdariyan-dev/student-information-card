@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142c48">
-<title>Student Information Card V3</title>
+<title>Student Information Card</title>
 
 <style>
 :root {
@@ -91,9 +90,8 @@ button{
   background:var(--navy);color:white;
   font-weight:bold;cursor:pointer;margin:4px;
 }
-button.secondary{background:#e8edf3;color:var(--navy)}
-button.danger{background:#a83232}
-input,textarea{
+button:disabled{opacity:.6;cursor:not-allowed}
+input{
   width:100%;padding:12px;margin:7px 0 14px;
   border:1px solid #d8e0e8;border-radius:9px;
   font-size:14px;
@@ -102,22 +100,18 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 .panel{padding:22px}
 .panel h2{color:var(--navy);margin-top:0}
 .hidden{display:none!important}
-.student-row{
-  border:1px solid var(--line);padding:12px;
-  border-radius:10px;margin:10px 0;
+.status{
+  font-size:13px;color:var(--muted);
+  margin:10px 0;line-height:1.5;
 }
-.actions{text-align:center;margin:18px 0}
-.status{font-size:13px;color:var(--muted);margin:10px 0}
-
 @media(max-width:540px){
   .details{grid-template-columns:1fr}
   .content{padding:20px}
-  .college-logo{width:72px;height:72px}
-  .crest{width:72px;height:72px}
+  .college-logo,.crest{width:72px;height:72px}
 }
 @media print{
   body{background:white;padding:0}
-  header,.actions,.panel,.notice{display:none!important}
+  header,.panel,.notice{display:none!important}
   .card{box-shadow:none}
 }
 </style>
@@ -131,85 +125,38 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
   <h1>Student Information Card</h1>
 </header>
 
-<section class="card hidden" id="studentCard">
-
+<section class="card hidden" id="studentCard" aria-live="polite">
   <div class="hero">
     <div class="crest">
-      <img
-        class="college-logo"
-        src="college-logo.png"
-        alt="College Logo"
-      >
+      <img class="college-logo" src="college-logo.png" alt="College Logo">
     </div>
-
-    <h2 id="collegeHeaderName">
-      Kabi Nazrul Govt. College, Dhaka
-    </h2>
-
+    <h2 id="collegeHeaderName">Kabi Nazrul Govt. College, Dhaka</h2>
     <p>OFFICIAL STUDENT PROFILE</p>
   </div>
 
   <div class="content">
-
     <div class="center">
-
       <div class="student-photo-frame">
-        <img
-          class="student-photo"
-          src="student-photo-passport.webp"
-          alt="Student Photograph"
-        >
+        <img class="student-photo" src="student-photo-passport.webp" alt="Student Photograph">
       </div>
-
       <div class="tag">STUDENT PROFILE</div>
-
-      <h2 class="student-name" id="studentName">
-        Student Card
-      </h2>
-
-      <div class="roll">
-        Class Roll: <strong id="classRoll">—</strong>
-      </div>
-
+      <h2 class="student-name" id="studentName">Student Card</h2>
+      <div class="roll">Class Roll: <strong id="classRoll">—</strong></div>
     </div>
 
     <hr>
 
     <div class="details">
-
-      <div class="field">
-        <label>FATHER'S NAME</label>
-        <div id="fatherName">—</div>
-      </div>
-
-      <div class="field">
-        <label>MOTHER'S NAME</label>
-        <div id="motherName">—</div>
-      </div>
-
-      <div class="field">
-        <label>COLLEGE</label>
-        <div id="collegeName">—</div>
-      </div>
-
-      <div class="field">
-        <label>COLLEGE ADDRESS</label>
-        <div id="collegeAddress">—</div>
-      </div>
-
-      <div class="field">
-        <label>COLLEGE EMAIL</label>
-        <div id="collegeEmail">—</div>
-      </div>
-
-      <div class="field">
-        <label>COLLEGE WEBSITE</label>
-        <div id="collegeWebsite">—</div>
-      </div>
-
+      <div class="field"><label>FATHER'S NAME</label><div id="fatherName">—</div></div>
+      <div class="field"><label>MOTHER'S NAME</label><div id="motherName">—</div></div>
+      <div class="field"><label>COLLEGE</label><div id="collegeName">—</div></div>
+      <div class="field"><label>COLLEGE ADDRESS</label><div id="collegeAddress">—</div></div>
+      <div class="field"><label>COLLEGE EMAIL</label><div id="collegeEmail">—</div></div>
+      <div class="field"><label>COLLEGE WEBSITE</label><div id="collegeWebsite">—</div></div>
     </div>
 
     <hr>
+
     <div id="privateDetails" class="hidden">
       <div class="tag">ADMIN-ONLY PRIVATE INFORMATION</div>
       <div class="details">
@@ -222,43 +169,33 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
     <div class="notice" id="returnNotice">
       If this card is found, please contact the college office.
     </div>
-
-    <div class="notice" id="publicMessage">
-      Loading student information...
+    <div class="notice" id="publicMessage" role="status">
+      Student information is protected. Admin login is required.
     </div>
-
   </div>
 </section>
 
 <section class="panel" id="loginPanel">
-
   <h2>Admin Login Required</h2>
-  <p class="status">Scan করার পর কার্ড দেখতে Admin Email ও Password দিয়ে Login করুন। প্রতিবার নতুন করে Login করতে হবে।</p>
+  <p class="status">কার্ড দেখতে Admin Email ও Password দিয়ে Login করুন। নতুন পেজ লোড বা QR Scan করলে আবার Login করতে হবে।</p>
 
   <form id="loginForm">
+    <label for="adminEmail">Admin Email</label>
+    <input type="email" id="adminEmail" autocomplete="username" required>
 
-    <label>Admin Email</label>
-    <input type="email" id="adminEmail" required>
+    <label for="adminPassword">Password</label>
+    <input type="password" id="adminPassword" autocomplete="current-password" required>
 
-    <label>Password</label>
-    <input type="password" id="adminPassword" required>
-
-    <button type="submit">Login</button>
-
-
+    <button type="submit" id="loginButton" disabled>Preparing secure login...</button>
   </form>
 
-  <div class="status" id="loginStatus"></div>
-
+  <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
 </section>
 
 </div>
 
 <script type="module">
-
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -267,20 +204,11 @@ import {
   setPersistence,
   inMemoryPersistence
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
 import {
   getFirestore,
-  collection,
   doc,
-  getDoc,
-  getDocs,
-  writeBatch,
-  serverTimestamp,
-  deleteField,
-  updateDoc
+  getDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-/* FIREBASE CONFIG */
 
 const firebaseConfig = {
   apiKey: "AIzaSyBe3m2GXVLynF6sLvJuzubEqS2rDsqy_5E",
@@ -292,12 +220,7 @@ const firebaseConfig = {
   measurementId: "G-YSBFYTZVDQ"
 };
 
-/* ADMIN UID */
-
 const ADMIN_UID = "2dtBKbj57CWEUpztXDd6zjkUvHg1";
-
-/* TARGET STUDENT DOCUMENT */
-
 const TARGET_STUDENT_ID = "TXcOprFHGVPgx5Y9p8h1";
 
 const app = initializeApp(firebaseConfig);
@@ -305,164 +228,183 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
+const loginForm = $("loginForm");
+const loginButton = $("loginButton");
 
-let editingId = null;
-let currentUser = null;
+let authReady = false;
+let loginInProgress = false;
+let authEventVersion = 0;
 
-function message(id,text){
-  $(id).textContent = text;
+function setStatus(id, value) {
+  $(id).textContent = value;
 }
 
-function studentUrl(id){
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.searchParams.set("id",id);
-  return url.toString();
+function clearCardData() {
+  const ids = [
+    "studentName", "classRoll", "fatherName", "motherName",
+    "collegeName", "collegeAddress", "collegeEmail", "collegeWebsite",
+    "privateNid", "privatePermanentAddress", "privateMobile"
+  ];
+  for (const id of ids) $(id).textContent = "—";
+  $("collegeHeaderName").textContent = "Kabi Nazrul Govt. College, Dhaka";
+  $("returnNotice").textContent =
+    "If this card is found, please contact the college office.";
+  $("publicMessage").textContent = "Student information is protected.";
+  $("privateDetails").classList.add("hidden");
 }
 
-/* PUBLIC CARD */
+function hideProtectedContent() {
+  $("pageHeader").classList.add("hidden");
+  $("studentCard").classList.add("hidden");
+  clearCardData();
+}
 
-async function loadPublicCard(){
+function getStudentDocumentId() {
+  const queryId = new URLSearchParams(window.location.search).get("id");
+  return queryId || TARGET_STUDENT_ID;
+}
 
-  const id =
-    new URLSearchParams(location.search).get("id")
-    || TARGET_STUDENT_ID;
+async function loadStudentCard() {
+  const studentId = getStudentDocumentId();
 
-  try{
+  const [publicSnap, privateSnap] = await Promise.all([
+    getDoc(doc(db, "studentsPublic", studentId)),
+    getDoc(doc(db, "studentsPrivate", studentId))
+  ]);
 
-    const snap = await getDoc(
-      doc(db,"studentsPublic",id)
-    );
-
-    if(!snap.exists()){
-      message("publicMessage","Student record not found.");
-      return;
-    }
-
-    const data = snap.data();
-
-    const privateSnap = await getDoc(doc(db,"studentsPrivate",id));
-    let privateRecordMissing = false;
-    if(privateSnap.exists()){
-      const privateData = privateSnap.data();
-      $("privateNid").textContent = privateData.studentNid || privateData.studentId || "—";
-      $("privatePermanentAddress").textContent = privateData.permanentAddress || "—";
-      $("privateMobile").textContent = privateData.guardianMobile || "—";
-      $("privateDetails").classList.remove("hidden");
-    }else{
-      privateRecordMissing = true;
-      $("privateDetails").classList.add("hidden");
-    }
-
-    $("studentName").textContent = data.name || "Student";
-
-    $("classRoll").textContent = data.classRoll || "—";
-
-    $("fatherName").textContent = data.fatherName || "—";
-
-    $("motherName").textContent = data.motherName || "—";
-
-    $("collegeName").textContent = data.collegeName || "—";
-
-    $("collegeHeaderName").textContent =
-      data.collegeName || "Kabi Nazrul Govt. College, Dhaka";
-
-    $("collegeAddress").textContent = data.collegeAddress || "—";
-
-    $("collegeEmail").textContent = data.collegeEmail || "—";
-
-    $("collegeWebsite").textContent = data.collegeWebsite || "—";
-
-    $("returnNotice").textContent = data.returnNotice ||
-      "If this card is found, please contact the college office.";
-
-    message("publicMessage", privateRecordMissing
-      ? "Student profile loaded. Private record has not been added in Firebase yet."
-      : "Official student profile. Admin authenticated.");
-
-  }catch(error){
-
-    console.error(error);
-
-    message("publicMessage","Unable to load protected student information: " + error.message);
-    throw error;
-
+  if (!publicSnap.exists()) {
+    throw new Error("Student record was not found in studentsPublic.");
   }
+
+  const data = publicSnap.data();
+
+  $("studentName").textContent = data.name || "Student";
+  $("classRoll").textContent = data.classRoll || "—";
+  $("fatherName").textContent = data.fatherName || "—";
+  $("motherName").textContent = data.motherName || "—";
+  $("collegeName").textContent = data.collegeName || "—";
+  $("collegeHeaderName").textContent =
+    data.collegeName || "Kabi Nazrul Govt. College, Dhaka";
+  $("collegeAddress").textContent = data.collegeAddress || "—";
+  $("collegeEmail").textContent = data.collegeEmail || "—";
+  $("collegeWebsite").textContent = data.collegeWebsite || "—";
+  $("returnNotice").textContent = data.returnNotice ||
+    "If this card is found, please contact the college office.";
+
+  const privateData = privateSnap.exists() ? privateSnap.data() : {};
+
+  $("privateNid").textContent =
+    privateData.studentNid || privateData.studentId || "—";
+  $("privatePermanentAddress").textContent =
+    privateData.permanentAddress || privateData.permanent_address || "—";
+  $("privateMobile").textContent =
+    privateData.guardianMobile || privateData.guardianNumber || "—";
+
+  // Show the private fields only after Admin authentication.
+  // Missing values stay as dashes instead of hiding the whole section.
+  $("privateDetails").classList.remove("hidden");
+
+  setStatus(
+    "publicMessage",
+    privateSnap.exists()
+      ? "Admin authenticated. Student and private information loaded."
+      : "Student profile loaded. Private details have not yet been saved in Firebase."
+  );
 }
 
-/* ADMIN LOGIN — REQUIRED ON EVERY PAGE LOAD */
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
-$("loginForm").addEventListener("submit",async e=>{
+  if (!authReady || loginInProgress) return;
 
-  e.preventDefault();
+  loginInProgress = true;
+  loginButton.disabled = true;
+  setStatus("loginStatus", "Signing in...");
 
-  message("loginStatus","Signing in...");
-
-  try{
-
-    const result = await signInWithEmailAndPassword(
+  try {
+    const credential = await signInWithEmailAndPassword(
       auth,
       $("adminEmail").value.trim(),
       $("adminPassword").value
     );
 
-    if(result.user.uid !== ADMIN_UID){
-
+    if (credential.user.uid !== ADMIN_UID) {
       await signOut(auth);
-
       throw new Error("This account is not an authorized Admin.");
-
     }
 
-    message("loginStatus","Login successful.");
-
-  }catch(error){
-
-    message("loginStatus",error.message);
-
+    setStatus("loginStatus", "Admin verified. Loading student information...");
+  } catch (error) {
+    setStatus("loginStatus", error?.message || "Login failed. Please try again.");
+  } finally {
+    loginInProgress = false;
+    loginButton.disabled = !authReady;
   }
-
 });
 
-/* AUTH STATE — CARD IS NEVER SHOWN BEFORE ADMIN AUTH */
-
-function hideProtectedContent(){
-  $("pageHeader").classList.add("hidden");
-  $("studentCard").classList.add("hidden");
-  $("privateDetails").classList.add("hidden");
-}
-
+// Keep the card hidden until Firebase Auth and the Admin check are ready.
 hideProtectedContent();
 $("loginPanel").classList.remove("hidden");
 
-/* In-memory persistence means a refresh/new QR scan requires login again. */
-await setPersistence(auth, inMemoryPersistence);
-await signOut(auth);
+try {
+  // Memory-only persistence forces a fresh login after a page reload/new QR scan.
+  await setPersistence(auth, inMemoryPersistence);
+  await signOut(auth);
 
-onAuthStateChanged(auth,async user=>{
-  currentUser = user;
+  authReady = true;
+  loginButton.disabled = false;
+  loginButton.textContent = "Login";
+  setStatus("loginStatus", "Enter Admin credentials to continue.");
 
-  if(user && user.uid === ADMIN_UID){
-    $("loginPanel").classList.add("hidden");
-    try{
-      await loadPublicCard();
-      $("pageHeader").classList.remove("hidden");
-      $("studentCard").classList.remove("hidden");
-    }catch(error){
-      console.error(error);
+  onAuthStateChanged(auth, async user => {
+    const eventVersion = ++authEventVersion;
+
+    if (!user) {
       hideProtectedContent();
       $("loginPanel").classList.remove("hidden");
-      message("loginStatus","Could not load protected student data: " + error.message);
+      return;
+    }
+
+    if (user.uid !== ADMIN_UID) {
+      hideProtectedContent();
+      $("loginPanel").classList.remove("hidden");
+      await signOut(auth);
+      return;
+    }
+
+    $("loginPanel").classList.add("hidden");
+    setStatus("loginStatus", "Verifying access...");
+
+    try {
+      await loadStudentCard();
+
+      if (eventVersion !== authEventVersion) return;
+
+      $("pageHeader").classList.remove("hidden");
+      $("studentCard").classList.remove("hidden");
+    } catch (error) {
+      if (eventVersion !== authEventVersion) return;
+
+      hideProtectedContent();
+      $("loginPanel").classList.remove("hidden");
+      setStatus(
+        "loginStatus",
+        "Admin login succeeded, but student data could not be loaded: " +
+        (error?.message || "Unknown error") +
+        " Check that the latest Firestore Rules are published."
+      );
       await signOut(auth);
     }
-  }else{
-    hideProtectedContent();
-    $("loginPanel").classList.remove("hidden");
-    if(user) await signOut(auth);
-  }
-});
-
-
+  });
+} catch (error) {
+  loginButton.disabled = true;
+  loginButton.textContent = "Login unavailable";
+  setStatus(
+    "loginStatus",
+    "Firebase Authentication could not be initialized: " +
+    (error?.message || "Unknown error")
+  );
+}
 </script>
 </body>
 </html>
