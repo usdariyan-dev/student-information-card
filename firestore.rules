@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "2dtBKbj57CWEUpztXDd6zjkUvHg1";
+    }
+
+    // Student profile data: only the authenticated Admin can read or write.
+    match /studentsPublic/{studentId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Sensitive student data: only the authenticated Admin can read or write.
+    match /studentsPrivate/{studentId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Deny access to every other collection unless explicitly allowed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
