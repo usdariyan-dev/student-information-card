@@ -183,6 +183,14 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
         </form>
         <div class="status" id="privateSaveStatus" role="status" aria-live="polite"></div>
       </section>
+
+      <section class="notice" id="qrDownloadPanel">
+        <strong>Student QR Code</strong>
+        <p>এই QR Scan করলে Student Card-এর Login Page খুলবে। Admin Login করার পর তথ্য দেখা যাবে।</p>
+        <div id="studentQrCode" style="display:flex;justify-content:center;background:#fff;padding:12px;margin:12px auto;width:max-content;max-width:100%;"></div>
+        <button type="button" id="downloadQrButton">Download QR Code (PNG)</button>
+        <div class="status" id="qrStatus" role="status" aria-live="polite"></div>
+      </section>
     </div>
 
     <div class="notice" id="returnNotice">
@@ -213,6 +221,7 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 // Load Firebase dynamically so CDN/module failures can be shown on the page
 // instead of leaving the button permanently on "Preparing secure login...".
@@ -308,8 +317,60 @@ function getStudentDocumentId() {
   return queryId || TARGET_STUDENT_ID;
 }
 
+function createStudentQrCode() {
+  const holder = $("studentQrCode");
+  holder.replaceChildren();
+  const studentId = getStudentDocumentId();
+  const cardUrl = new URL(window.location.pathname, window.location.origin);
+  cardUrl.searchParams.set("id", studentId);
+
+  if (typeof QRCode === "undefined") {
+    setStatus("qrStatus", "QR library could not load. Check internet connection and reload.");
+    return;
+  }
+
+  new QRCode(holder, {
+    text: cardUrl.toString(),
+    width: 220,
+    height: 220,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  setStatus("qrStatus", "QR ready. Download it as a PNG image.");
+}
+
+$("downloadQrButton").addEventListener("click", () => {
+  const holder = $("studentQrCode");
+  const canvas = holder.querySelector("canvas");
+  const image = holder.querySelector("img");
+  let dataUrl = "";
+
+  if (canvas) dataUrl = canvas.toDataURL("image/png");
+  else if (image && image.src) {
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = 220;
+    tempCanvas.height = 220;
+    const context = tempCanvas.getContext("2d");
+    context.drawImage(image, 0, 0, 220, 220);
+    dataUrl = tempCanvas.toDataURL("image/png");
+  }
+
+  if (!dataUrl) {
+    setStatus("qrStatus", "QR is not ready yet. Reload the page and try again.");
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = "student-id-qr.png";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setStatus("qrStatus", "QR Code PNG download started.");
+});
+
 async function loadStudentCard() {
   const studentId = getStudentDocumentId();
+  createStudentQrCode();
 
   const [publicSnap, privateSnap] = await Promise.all([
     getDoc(doc(db, "studentsPublic", studentId)),
