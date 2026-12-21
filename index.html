@@ -417,10 +417,24 @@ loginForm.addEventListener("submit", async event => {
 hideProtectedContent();
 $("loginPanel").classList.remove("hidden");
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(label + " timed out after " + ms / 1000 + " seconds.")), ms)
+    )
+  ]);
+}
+
 try {
   // Memory-only persistence forces a fresh login after a page reload/new QR scan.
-  await setPersistence(auth, inMemoryPersistence);
-  await signOut(auth);
+  // A timeout ensures the page never remains stuck on "Preparing secure login...".
+  await withTimeout(
+    setPersistence(auth, inMemoryPersistence),
+    12000,
+    "Firebase session setup"
+  );
+  await withTimeout(signOut(auth), 12000, "Firebase sign-out");
 
   authReady = true;
   loginButton.disabled = false;
