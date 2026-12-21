@@ -164,6 +164,24 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
         <div class="field"><label>PERMANENT ADDRESS</label><div id="privatePermanentAddress">—</div></div>
         <div class="field"><label>GUARDIAN NUMBER</label><div id="privateMobile">—</div></div>
       </div>
+
+      <section id="privateSetupPanel" class="notice hidden">
+        <strong>First-time private information setup</strong>
+        <p>Private record Firebase-এ এখনো নেই। নিচের তথ্য একবার দিয়ে Save করুন। এগুলো শুধু Admin account থেকেই সংরক্ষণ হবে।</p>
+        <form id="privateSetupForm">
+          <label for="privateNidInput">Student ID</label>
+          <input id="privateNidInput" type="text" autocomplete="off" required>
+
+          <label for="privateAddressInput">Permanent Address</label>
+          <textarea id="privateAddressInput" rows="3" autocomplete="off" required></textarea>
+
+          <label for="privateGuardianInput">Guardian Number</label>
+          <input id="privateGuardianInput" type="tel" autocomplete="off" required>
+
+          <button type="submit" id="privateSaveButton">Save Private Information</button>
+        </form>
+        <div class="status" id="privateSaveStatus" role="status" aria-live="polite"></div>
+      </section>
     </div>
 
     <div class="notice" id="returnNotice">
@@ -207,7 +225,9 @@ import {
 import {
   getFirestore,
   doc,
-  getDoc
+  getDoc,
+  setDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -300,16 +320,66 @@ async function loadStudentCard() {
   $("privateMobile").textContent =
     privateData.guardianMobile || privateData.guardianNumber || "—";
 
-  // Show the private fields only after Admin authentication.
-  // Missing values stay as dashes instead of hiding the whole section.
+  // The private section is rendered only after Admin authentication.
   $("privateDetails").classList.remove("hidden");
+  $("privateSetupPanel").classList.toggle("hidden", privateSnap.exists());
 
   setStatus(
     "publicMessage",
     privateSnap.exists()
       ? "Admin authenticated. Student and private information loaded."
-      : "Student profile loaded. Private details have not yet been saved in Firebase."
+      : "Student profile loaded. Complete the first-time private information form below."
   );
+}
+
+$("privateSetupForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const user = auth.currentUser;
+  if (!user || user.uid !== ADMIN_UID) {
+    setStatus("privateSaveStatus", "Admin authentication is required.");
+    return;
+  }
+
+  const studentId = getStudentDocumentId();
+  const studentNid = $("privateNidInput").value.trim();
+  const permanentAddress = $("privateAddressInput").value.trim();
+  const guardianMobile = $("privateGuardianInput").value.trim();
+  const saveButton = $("privateSaveButton");
+
+  if (!studentNid || !permanentAddress || !guardianMobile) {
+    setStatus("privateSaveStatus", "Please complete all three fields.");
+    return;
+  }
+
+  saveButton.disabled = true;
+  setStatus("privateSaveStatus", "Saving securely to Firestore...");
+
+  try {
+    await setDoc(
+      doc(db, "studentsPrivate", studentId),
+      {
+        studentNid,
+        permanentAddress,
+        guardianMobile,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    $("privateSetupForm").reset();
+    await loadStudentCard();
+    setStatus("privateSaveStatus", "Private information saved successfully.");
+  } catch (error) {
+    console.error("Private record save failed:", error);
+    setStatus(
+      "privateSaveStatus",
+      "Save failed: " + (error?.message || "Unknown error") +
+      " Check whether the latest Firestore Rules are published."
+    );
+  } finally {
+    saveButton.disabled = false;
+  }
 }
 
 loginForm.addEventListener("submit", async event => {
