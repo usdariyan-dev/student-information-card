@@ -126,12 +126,12 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 <body>
 <div class="container">
 
-<header>
+<header id="pageHeader" class="hidden">
   <div class="tag">DIGITAL STUDENT IDENTITY</div>
   <h1>Student Information Card</h1>
 </header>
 
-<section class="card">
+<section class="card hidden" id="studentCard">
 
   <div class="hero">
     <div class="crest">
@@ -209,6 +209,16 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 
     </div>
 
+    <hr>
+    <div id="privateDetails" class="hidden">
+      <div class="tag">ADMIN-ONLY PRIVATE INFORMATION</div>
+      <div class="details">
+        <div class="field"><label>STUDENT NID</label><div id="privateNid">—</div></div>
+        <div class="field"><label>PRESENT ADDRESS</label><div id="privateAddress">—</div></div>
+        <div class="field"><label>GUARDIAN MOBILE</label><div id="privateMobile">—</div></div>
+      </div>
+    </div>
+
     <div class="notice" id="returnNotice">
       If this card is found, please contact the college office.
     </div>
@@ -220,7 +230,7 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
   </div>
 </section>
 
-<div class="actions">
+<div class="actions hidden" id="cardActions">
   <button class="secondary" onclick="window.print()">
     Print Card
   </button>
@@ -230,9 +240,10 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
   </button>
 </div>
 
-<section class="panel hidden" id="loginPanel">
+<section class="panel" id="loginPanel">
 
-  <h2>Admin Login</h2>
+  <h2>Admin Login Required</h2>
+  <p class="status">Scan করার পর কার্ড দেখতে Admin Email ও Password দিয়ে Login করুন। প্রতিবার নতুন করে Login করতে হবে।</p>
 
   <form id="loginForm">
 
@@ -244,9 +255,6 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 
     <button type="submit">Login</button>
 
-    <button type="button" class="secondary" id="closeLogin">
-      Close
-    </button>
 
   </form>
 
@@ -348,7 +356,9 @@ import {
   getAuth,
   signInWithEmailAndPassword,
   onAuthStateChanged,
-  signOut
+  signOut,
+  setPersistence,
+  inMemoryPersistence
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
@@ -424,6 +434,16 @@ async function loadPublicCard(){
 
     const data = snap.data();
 
+    const privateSnap = await getDoc(doc(db,"studentsPrivate",id));
+    if(!privateSnap.exists()){
+      throw new Error("Private student record not found. Contact the administrator.");
+    }
+    const privateData = privateSnap.data();
+    $("privateNid").textContent = privateData.studentNid || "—";
+    $("privateAddress").textContent = privateData.presentAddress || "—";
+    $("privateMobile").textContent = privateData.guardianMobile || "—";
+    $("privateDetails").classList.remove("hidden");
+
     $("studentName").textContent = data.name || "Student";
 
     $("classRoll").textContent = data.classRoll || "—";
@@ -446,7 +466,7 @@ async function loadPublicCard(){
     $("returnNotice").textContent = data.returnNotice ||
       "If this card is found, please contact the college office.";
 
-    message("publicMessage","Official student profile.");
+    message("publicMessage","Official student profile. Admin authenticated.");
 
   }catch(error){
 
@@ -457,15 +477,7 @@ async function loadPublicCard(){
   }
 }
 
-/* LOGIN PANEL */
-
-$("openAdmin").onclick = () =>
-  $("loginPanel").classList.toggle("hidden");
-
-$("closeLogin").onclick = () =>
-  $("loginPanel").classList.add("hidden");
-
-/* ADMIN LOGIN */
+/* ADMIN LOGIN — REQUIRED ON EVERY PAGE LOAD */
 
 $("loginForm").addEventListener("submit",async e=>{
 
@@ -499,36 +511,48 @@ $("loginForm").addEventListener("submit",async e=>{
 
 });
 
-/* AUTH STATE */
+/* AUTH STATE — CARD IS NEVER SHOWN BEFORE ADMIN AUTH */
+
+function hideProtectedContent(){
+  $("pageHeader").classList.add("hidden");
+  $("studentCard").classList.add("hidden");
+  $("cardActions").classList.add("hidden");
+  $("dashboard").classList.add("hidden");
+  $("privateDetails").classList.add("hidden");
+}
+
+hideProtectedContent();
+$("loginPanel").classList.remove("hidden");
+
+/* In-memory persistence means a refresh/new QR scan requires login again. */
+await setPersistence(auth, inMemoryPersistence);
+await signOut(auth);
 
 onAuthStateChanged(auth,async user=>{
-
   currentUser = user;
 
   if(user && user.uid === ADMIN_UID){
-
     $("loginPanel").classList.add("hidden");
-
-    $("dashboard").classList.remove("hidden");
-
-    $("openAdmin").classList.add("hidden");
-
     await removeIdentityFieldsFromPrivateRecords();
-
-    await loadStudents();
-
-  }else{
-
-    $("dashboard").classList.add("hidden");
-
-    $("openAdmin").classList.remove("hidden");
-
-    if(user){
+    try{
+      await loadPublicCard();
+      $("pageHeader").classList.remove("hidden");
+      $("studentCard").classList.remove("hidden");
+      $("cardActions").classList.remove("hidden");
+      $("dashboard").classList.remove("hidden");
+      await loadStudents();
+    }catch(error){
+      console.error(error);
+      hideProtectedContent();
+      $("loginPanel").classList.remove("hidden");
+      message("loginStatus","Could not load protected student data: " + error.message);
       await signOut(auth);
     }
-
+  }else{
+    hideProtectedContent();
+    $("loginPanel").classList.remove("hidden");
+    if(user) await signOut(auth);
   }
-
 });
 
 /* REMOVE NAME AND CLASS ROLL FROM PRIVATE RECORDS */
@@ -904,8 +928,6 @@ $("logout").onclick = async ()=>{
   }
 
 };
-
-loadPublicCard();
 
 </script>
 </body>
