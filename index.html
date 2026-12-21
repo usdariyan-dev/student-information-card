@@ -213,9 +213,9 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
     <div id="privateDetails" class="hidden">
       <div class="tag">ADMIN-ONLY PRIVATE INFORMATION</div>
       <div class="details">
-        <div class="field"><label>STUDENT NID</label><div id="privateNid">—</div></div>
-        <div class="field"><label>PRESENT ADDRESS</label><div id="privateAddress">—</div></div>
-        <div class="field"><label>GUARDIAN MOBILE</label><div id="privateMobile">—</div></div>
+        <div class="field"><label>STUDENT ID</label><div id="privateNid">—</div></div>
+        <div class="field"><label>PERMANENT ADDRESS</label><div id="privatePermanentAddress">—</div></div>
+        <div class="field"><label>GUARDIAN NUMBER</label><div id="privateMobile">—</div></div>
       </div>
     </div>
 
@@ -345,8 +345,8 @@ async function loadPublicCard(){
     let privateRecordMissing = false;
     if(privateSnap.exists()){
       const privateData = privateSnap.data();
-      $("privateNid").textContent = privateData.studentNid || "—";
-      $("privateAddress").textContent = privateData.presentAddress || "—";
+      $("privateNid").textContent = privateData.studentNid || privateData.studentId || "—";
+      $("privatePermanentAddress").textContent = privateData.permanentAddress || "—";
       $("privateMobile").textContent = privateData.guardianMobile || "—";
       $("privateDetails").classList.remove("hidden");
     }else{
