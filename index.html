@@ -91,11 +91,12 @@ button{
   font-weight:bold;cursor:pointer;margin:4px;
 }
 button:disabled{opacity:.6;cursor:not-allowed}
-input{
-  width:100%;padding:12px;margin:7px 0 14px;
+input,textarea{
+  display:block;width:100%;padding:12px;margin:7px 0 14px;
   border:1px solid #d8e0e8;border-radius:9px;
-  font-size:14px;
+  font-size:14px;font-family:inherit;
 }
+textarea{resize:vertical;}
 label{font-size:12px;font-weight:bold;color:var(--muted)}
 .panel{padding:22px}
 .panel h2{color:var(--navy);margin-top:0}
