@@ -252,8 +252,6 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 
 </section>
 
-</section>
-
 </div>
 
 <script type="module">
@@ -381,7 +379,8 @@ async function loadPublicCard(){
 
     console.error(error);
 
-    message("publicMessage","Unable to load student information.");
+    message("publicMessage","Unable to load protected student information: " + error.message);
+    throw error;
 
   }
 }
