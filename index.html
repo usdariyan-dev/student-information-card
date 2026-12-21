@@ -342,14 +342,17 @@ async function loadPublicCard(){
     const data = snap.data();
 
     const privateSnap = await getDoc(doc(db,"studentsPrivate",id));
-    if(!privateSnap.exists()){
-      throw new Error("Private student record not found. Contact the administrator.");
+    let privateRecordMissing = false;
+    if(privateSnap.exists()){
+      const privateData = privateSnap.data();
+      $("privateNid").textContent = privateData.studentNid || "—";
+      $("privateAddress").textContent = privateData.presentAddress || "—";
+      $("privateMobile").textContent = privateData.guardianMobile || "—";
+      $("privateDetails").classList.remove("hidden");
+    }else{
+      privateRecordMissing = true;
+      $("privateDetails").classList.add("hidden");
     }
-    const privateData = privateSnap.data();
-    $("privateNid").textContent = privateData.studentNid || "—";
-    $("privateAddress").textContent = privateData.presentAddress || "—";
-    $("privateMobile").textContent = privateData.guardianMobile || "—";
-    $("privateDetails").classList.remove("hidden");
 
     $("studentName").textContent = data.name || "Student";
 
@@ -373,7 +376,9 @@ async function loadPublicCard(){
     $("returnNotice").textContent = data.returnNotice ||
       "If this card is found, please contact the college office.";
 
-    message("publicMessage","Official student profile. Admin authenticated.");
+    message("publicMessage", privateRecordMissing
+      ? "Student profile loaded. Private record has not been added in Firebase yet."
+      : "Official student profile. Admin authenticated.");
 
   }catch(error){
 
