@@ -205,7 +205,7 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
     <label for="adminPassword">Password</label>
     <input type="password" id="adminPassword" autocomplete="current-password" required>
 
-    <button type="submit" id="loginButton" disabled>Preparing secure login...</button>
+    <button type="submit" id="loginButton" disabled>Login system loading...</button>
   </form>
 
   <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
@@ -513,6 +513,21 @@ try {
     (error?.message || "Unknown error")
   );
 }
+</script>
+
+<!-- Non-module watchdog: explains a Firebase module startup failure instead of spinning forever. -->
+<script>
+  window.setTimeout(function () {
+    var button = document.getElementById("loginButton");
+    var status = document.getElementById("loginStatus");
+    if (button && button.disabled && /loading|preparing/i.test(button.textContent)) {
+      button.textContent = "Login unavailable";
+      if (status) {
+        status.textContent =
+          "Login system did not start. The Firebase module may be blocked or the page may be showing an old cached version. Reload the page; if this continues, send this message to the site administrator.";
+      }
+    }
+  }, 15000);
 </script>
 </body>
 </html>
