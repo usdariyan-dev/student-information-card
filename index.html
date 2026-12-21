@@ -214,22 +214,45 @@ label{font-size:12px;font-weight:bold;color:var(--muted)}
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
+// Load Firebase dynamically so CDN/module failures can be shown on the page
+// instead of leaving the button permanently on "Preparing secure login...".
+let firebaseAppModule, firebaseAuthModule, firebaseFirestoreModule;
+try {
+  [firebaseAppModule, firebaseAuthModule, firebaseFirestoreModule] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+} catch (error) {
+  const button = document.getElementById("loginButton");
+  const status = document.getElementById("loginStatus");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Login unavailable";
+  }
+  if (status) {
+    status.textContent = "Firebase SDK could not load. Check your internet connection and reload: " +
+      (error?.message || "Unknown module loading error");
+  }
+  throw error;
+}
+
+const { initializeApp } = firebaseAppModule;
+const {
   getAuth,
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
   setPersistence,
   inMemoryPersistence
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
+} = firebaseAuthModule;
+const {
   getFirestore,
   doc,
   getDoc,
   setDoc,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+} = firebaseFirestoreModule;
 
 const firebaseConfig = {
   apiKey: "AIzaSyBe3m2GXVLynF6sLvJuzubEqS2rDsqy_5E",
